@@ -13,21 +13,44 @@ val appVersion: String = Properties().run {
 val appVersionCode: Int = appVersion.split(".").map { it.toInt() }
     .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
 
+// Постоянная подпись сборок. Файл с путём к ключу и паролями лежит вне проекта; путь к нему даёт
+// переменная VOICETUTOR_SIGNING. Без неё сборка подписывается обычным пробным ключом Android.
+val signing: Properties? = System.getenv("VOICETUTOR_SIGNING")
+    ?.let { File(it) }
+    ?.takeIf { it.isFile }
+    ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
+
 android {
+    // Имя пакета в исходниках осталось от проекта-основы; у установленного приложения своё имя.
     namespace = "com.flux.englishtutor"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.flux.englishtutor"
+        applicationId = "app.voiceonlytutor"
         minSdk = 29
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
     }
 
+    signingConfigs {
+        signing?.let { props ->
+            create("own") {
+                storeFile = File(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (signing != null) signingConfig = signingConfigs.getByName("own")
+        }
         release {
             isMinifyEnabled = false
+            if (signing != null) signingConfig = signingConfigs.getByName("own")
         }
     }
 

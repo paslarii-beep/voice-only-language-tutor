@@ -13,3 +13,8 @@ captures/
 *.apk
 *.aab
 .DS_Store
+# Signing keys never go into the repository
+*.jks
+*.keystore
+keystore.properties
+out/
