@@ -84,6 +84,7 @@ fun SettingsScreen(
     var carAudio by remember { mutableStateOf(initial.carAudio) }
     var autoReady by remember { mutableStateOf(initial.autoReady) }
     var pauseMs by remember { mutableStateOf(initial.pauseMs) }
+    var translate by remember { mutableStateOf(initial.translate) }
 
     Scaffold(
         topBar = {
@@ -115,6 +116,7 @@ fun SettingsScreen(
                                 autoReady = autoReady,
                                 patientPauses = true,
                                 pauseMs = pauseMs,
+                                translate = translate,
                             ),
                         )
                     },
@@ -188,6 +190,15 @@ fun SettingsScreen(
                     RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_CALL, onClick = { carAudio = AppSettings.CAR_AUDIO_CALL }, enabled = !saving)
                     Text("Звук как звонок: микрофон машины, можно перебивать, голос как по телефону", style = MaterialTheme.typography.bodyMedium)
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = translate, onCheckedChange = { translate = it }, enabled = !saving)
+                    Text("  Повторять каждую фразу репетитора по-русски", style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(
+                    "Для начала, пока трудно понимать на слух. Можно включать и выключать голосом: «переводи свои фразы», «хватит переводить».",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     "Сколько ждать, пока я думаю над фразой: ${"%.1f".format(pauseMs / 1000f)} с",
                     style = MaterialTheme.typography.bodyLarge,

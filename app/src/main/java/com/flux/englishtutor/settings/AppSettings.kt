@@ -26,10 +26,19 @@ data class AppSettings(
     val patientPauses: Boolean = true,
     /** Сколько миллисекунд тишины репетитор ждёт, прежде чем ответить (время подумать над фразой). */
     val pauseMs: Int = DEFAULT_PAUSE_MS,
+    /** Репетитор повторяет каждую свою реплику на родном языке ученика. */
+    val translate: Boolean = false,
 ) {
     val hasApiKey: Boolean get() = apiKey.isNotBlank()
 
     companion object {
+        /** Правило о переводе реплик для инструкции репетитору. */
+        fun translationRule(on: Boolean): String = if (on) {
+            "The learner has asked you to translate everything you say. In every turn say it in English first, then say the same in {{native_language}}, in the informal, friendly form of address, and keep both short. This is the one exception to \"respond in English\". If the learner asks you to stop translating, call the function set_translation with off."
+        } else {
+            "If the learner asks you to translate what you say (for example \"переводи свои фразы\", \"translate everything you say\"), call the function set_translation with on."
+        }
+
         const val DEFAULT_PAUSE_MS = 2000
         const val MIN_PAUSE_MS = 1000
         const val MAX_PAUSE_MS = 5000

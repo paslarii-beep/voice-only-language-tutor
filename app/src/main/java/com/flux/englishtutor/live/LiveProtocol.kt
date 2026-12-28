@@ -97,6 +97,12 @@ object LiveProtocol {
     /** Ученик просит ждать его дольше или отвечать быстрее. */
     const val SET_PAUSE = "set_pause"
 
+    /** Ученик просит повторять реплики на родном языке или перестать. */
+    const val SET_TRANSLATION = "set_translation"
+
+    /** Ученик просит говорить медленнее или быстрее. */
+    const val SET_SPEED = "set_speed"
+
     /** Tools beyond the base two: name to (description, parameter name to description; the first is required). */
     val EXTRA_TOOLS: Map<String, Pair<String, Map<String, String>>> = mapOf(
         END_SESSION to ("Ends the practice session. Call it only when the learner asked to stop or declined to practise, after you have said your closing words." to emptyMap()),
@@ -106,6 +112,8 @@ object LiveProtocol {
         REVIEW_MISTAKES to ("Starts a short drill of the learner's saved mistakes." to emptyMap()),
         SET_PERSONA to ("Changes your character when the learner asks for a different tutor personality." to mapOf("persona" to "One of: friend, strict, playful, calm.")),
         SET_PAUSE to ("Changes how long you wait in silence before you answer. Call it when the learner asks for more time to think, asks you not to interrupt, or asks you to answer faster." to mapOf("change" to "One of: longer, shorter, or a number of seconds from 1 to 5.")),
+        SET_TRANSLATION to ("Turns on or off repeating everything you say in the learner's native language. Call it when the learner asks you to translate what you say, or to stop translating." to mapOf("mode" to "One of: on, off.")),
+        SET_SPEED to ("Changes how fast your voice is played. Call it when the learner asks you to speak slower or faster." to mapOf("change" to "One of: slower, faster.")),
     )
 
     /**

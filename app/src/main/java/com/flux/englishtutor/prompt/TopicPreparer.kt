@@ -66,10 +66,23 @@ class TopicPreparer {
             .header("x-goog-api-key", apiKey)
             .post(body.toRequestBody(JSON))
             .build()
-        return http.newCall(request).awaitBody()
+        // Сеть на телефоне часто «моргает» (VPN ещё подключается, смена Wi-Fi на мобильную связь):
+        // адрес не найден или соединение не установилось — подождать и попробовать ещё, до трёх раз.
+        var attempt = 0
+        while (true) {
+            try {
+                return http.newCall(request).awaitBody()
+            } catch (e: IOException) {
+                val blink = e is java.net.UnknownHostException || e is java.net.ConnectException
+                if (!blink || ++attempt >= NETWORK_TRIES) throw e
+                kotlinx.coroutines.delay(RETRY_PAUSE_MS)
+            }
+        }
     }
 
     private companion object {
+        const val NETWORK_TRIES = 3
+        const val RETRY_PAUSE_MS = 2_000L
         val JSON = "application/json".toMediaType()
         // The text model sometimes takes over 30 s to answer (measured 21–34 s for a topic), and
         // sends nothing until then, so the default 10 s read timeout must be raised too.

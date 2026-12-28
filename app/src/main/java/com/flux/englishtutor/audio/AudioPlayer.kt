@@ -16,7 +16,10 @@ import android.os.SystemClock
 import java.util.concurrent.LinkedBlockingQueue
 
 /** With [media] the voice plays as media (in the car: clear sound through Android Auto), otherwise as a call. */
-class AudioPlayer(private val speed: Float, media: Boolean = false) {
+class AudioPlayer(speed: Float, media: Boolean = false) {
+
+    @Volatile private var speed: Float = speed
+
 
     private val track = AudioTrack.Builder()
         .setAudioAttributes(
@@ -63,6 +66,12 @@ class AudioPlayer(private val speed: Float, media: Boolean = false) {
         track.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1.0f)
         track.play()
         writer.start()
+    }
+
+    /** Меняет скорость речи сразу, посреди разговора. */
+    fun setSpeed(value: Float) {
+        speed = value
+        runCatching { track.playbackParams = PlaybackParams().setSpeed(value).setPitch(1.0f) }
     }
 
     fun enqueue(pcm: ByteArray) {

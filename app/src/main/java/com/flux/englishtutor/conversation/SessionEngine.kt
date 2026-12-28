@@ -421,6 +421,7 @@ class SessionEngine(private val app: Application) {
                     "native_language" to settings.nativeLanguage,
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
+                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
                     "greeting" to firstStep + greeting,
                     "level_note" to levelNote,
                     "continue_hint" to (recent.firstOrNull()?.let { "The lesson practised last is \"${it.title}\" (${it.id}): offer to continue it or to do something else." }
@@ -481,6 +482,7 @@ class SessionEngine(private val app: Application) {
                 topicValues + mapOf(
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
+                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
                     "review_items" to reviewItems(),
                     // Last, so that braces in a recap are never read as placeholders.
                     "recap" to recap.orEmpty(),
@@ -764,9 +766,13 @@ class SessionEngine(private val app: Application) {
             newLessonSession -> listOf(
                 LiveProtocol.OPEN_LESSON, LiveProtocol.START_LEVEL_CHECK, LiveProtocol.REVIEW_MISTAKES,
                 LiveProtocol.END_SESSION, LiveProtocol.SET_PERSONA, LiveProtocol.SET_PAUSE,
+                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED,
             )
             levelCheckSession -> listOf(LiveProtocol.END_SESSION)
-            lesson != null -> listOf(LiveProtocol.END_SESSION, LiveProtocol.CHANGE_TOPIC, LiveProtocol.SET_PERSONA, LiveProtocol.SET_PAUSE)
+            lesson != null -> listOf(
+                LiveProtocol.END_SESSION, LiveProtocol.CHANGE_TOPIC, LiveProtocol.SET_PERSONA, LiveProtocol.SET_PAUSE,
+                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED,
+            )
             else -> listOf(LiveProtocol.END_SESSION)
         }
         val setup = LiveProtocol.setupMessage(
@@ -944,6 +950,8 @@ class SessionEngine(private val app: Application) {
             LiveProtocol.OPEN_LESSON -> if (newLessonSession) openLessonByVoice(call)
             LiveProtocol.SET_PERSONA -> setPersona(call)
             LiveProtocol.SET_PAUSE -> setPause(call)
+            LiveProtocol.SET_TRANSLATION -> setTranslation(call)
+            LiveProtocol.SET_SPEED -> setSpeed(call)
         }
     }
 
@@ -1031,6 +1039,39 @@ class SessionEngine(private val app: Application) {
                 "ok. You now wait ${pauseMs / 1000f} seconds of silence before answering. Tell the learner this in one short line and continue.",
             ),
         )
+    }
+
+    /** Ученик попросил повторять реплики на родном языке или перестать; запоминается на следующие занятия. */
+    private fun setTranslation(call: ServerEvent.ToolCall) {
+        val current = settings ?: return
+        val on = call.args["mode"].orEmpty().trim().lowercase() != "off"
+        val updated = current.copy(translate = on)
+        settings = updated
+        scope.launch { runCatching { settingsRepository.save(updated) } }
+        val rule = if (on) {
+            "ok. From now on, in every turn say it in English first, then say the same in ${current.nativeLanguage}, in the informal, friendly form of address; keep both short. Start now: repeat your last question in both languages."
+        } else {
+            "ok. From now on speak only English again. Say so in one short line and continue."
+        }
+        readyClient?.send(LiveProtocol.toolResultMessage(call.callId, call.name, rule))
+    }
+
+    /** Ученик попросил говорить медленнее или быстрее: скорость меняется сразу и запоминается. */
+    private fun setSpeed(call: ServerEvent.ToolCall) {
+        val current = settings ?: return
+        val step = if (call.args["change"].orEmpty().trim().lowercase().startsWith("fast")) 0.1f else -0.1f
+        val speed = AppSettings.roundSpeed(current.speakingSpeed + step)
+        val updated = current.copy(speakingSpeed = speed)
+        settings = updated
+        scope.launch { runCatching { settingsRepository.save(updated) } }
+        if (!levelCheckSession) player?.setSpeed(speed)
+        val note = when {
+            speed == current.speakingSpeed && step < 0 -> "ok. Your voice is already at its slowest. Say so in one short line, use shorter and simpler sentences from now on, and continue."
+            speed == current.speakingSpeed -> "ok. Your voice is already at its fastest. Say so in one short line and continue."
+            step < 0 -> "ok. Your voice is now played slower. Say so in one short line, also use shorter sentences, and continue."
+            else -> "ok. Your voice is now played faster. Say so in one short line and continue."
+        }
+        readyClient?.send(LiveProtocol.toolResultMessage(call.callId, call.name, note))
     }
 
     private fun setPersona(call: ServerEvent.ToolCall) {
@@ -1485,6 +1526,16 @@ class SessionEngine(private val app: Application) {
  */
 internal fun plainError(raw: String): String = when {
     raw.contains("location is not supported", ignoreCase = true) ->
-        "Google не пускает из России. Включи VPN на телефоне и нажми ▶ ещё раз."
+        "Gemini недоступен в стране, из которой идёт запрос. Если пользуешься VPN, включи его и нажми ▶ ещё раз."
+    NO_ADDRESS.containsMatchIn(raw) ->
+        "Телефон не нашёл адрес Google: нет интернета или VPN ещё подключается. Проверь интернет и VPN и нажми ▶ ещё раз."
+    NO_CONNECTION.containsMatchIn(raw) ->
+        "Нет связи с Google. Проверь интернет и VPN и нажми ▶ ещё раз."
     else -> raw
 }
+
+private val NO_ADDRESS = Regex("unable to resolve host|no address associated|unknownhost", RegexOption.IGNORE_CASE)
+private val NO_CONNECTION = Regex(
+    "failed to connect|connection (refused|reset|abort)|timed? ?out|network is unreachable|software caused connection abort",
+    RegexOption.IGNORE_CASE,
+)

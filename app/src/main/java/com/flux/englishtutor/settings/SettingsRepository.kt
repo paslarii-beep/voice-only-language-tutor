@@ -38,6 +38,7 @@ class SettingsRepository(context: Context) {
             autoReady = prefs[AUTO_READY] ?: true,
             patientPauses = prefs[PATIENT_PAUSES] ?: true,
             pauseMs = AppSettings.pauseWithin(prefs[PAUSE_MS] ?: AppSettings.DEFAULT_PAUSE_MS),
+            translate = prefs[TRANSLATE] ?: false,
         )
     }
 
@@ -60,6 +61,7 @@ class SettingsRepository(context: Context) {
             prefs[AUTO_READY] = settings.autoReady
             prefs[PATIENT_PAUSES] = settings.patientPauses
             prefs[PAUSE_MS] = settings.pauseMs
+            prefs[TRANSLATE] = settings.translate
         }
     }
 
@@ -77,5 +79,6 @@ class SettingsRepository(context: Context) {
         val AUTO_READY = booleanPreferencesKey("auto_ready")
         val PATIENT_PAUSES = booleanPreferencesKey("patient_pauses_2")
         val PAUSE_MS = intPreferencesKey("pause_ms")
+        val TRANSLATE = booleanPreferencesKey("translate")
     }
 }

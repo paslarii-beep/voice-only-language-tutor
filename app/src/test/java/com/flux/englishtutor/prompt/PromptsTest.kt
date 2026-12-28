@@ -35,11 +35,11 @@ class PromptsTest {
             mapOf(
                 "level" to "B2", "native_language" to "Romanian", "topic_instruction" to "TOPIC-MARKER",
                 "recap" to "RECAP-MARKER", "persona" to "PERSONA-MARKER", "profile" to "PROFILE-MARKER",
-                "review_items" to "REVIEW-MARKER",
+                "review_items" to "REVIEW-MARKER", "translation_rule" to "TRANSLATION-MARKER",
             ),
         )
         listOf(
-            "PERSONA-MARKER", "PROFILE-MARKER", "REVIEW-MARKER", "end_session", "change_topic", "set_persona",
+            "PERSONA-MARKER", "PROFILE-MARKER", "REVIEW-MARKER", "TRANSLATION-MARKER", "set_speed", "end_session", "change_topic", "set_persona",
             "closing summary", "square brackets", "cannot look at a screen", "check each such word once",
         ).forEach { assertTrue("missing $it", it in filled) }
         assertTrue("B2" in filled)

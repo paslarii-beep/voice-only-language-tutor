@@ -106,6 +106,8 @@ function setupMessage(systemInstruction) {
           tool('change_topic', 'Leaves the current lesson so that the learner can choose another lesson or topic.'),
           tool('set_persona', 'Changes your character when the learner asks for a different tutor personality.', ['persona', 'One of: friend, strict, playful, calm.']),
           tool('set_pause', 'Changes how long you wait in silence before you answer.', ['change', 'One of: longer, shorter, or a number of seconds from 1 to 5.']),
+          tool('set_translation', "Turns on or off repeating everything you say in the learner's native language. Call it when the learner asks you to translate what you say, or to stop translating.", ['mode', 'One of: on, off.']),
+          tool('set_speed', 'Changes how fast your voice is played. Call it when the learner asks you to speak slower or faster.', ['change', 'One of: slower, faster.']),
         ],
       }],
       realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: PAUSE_MS } },
@@ -155,7 +157,13 @@ function openLive(systemInstruction) {
           calls.push(`${call.name}(${JSON.stringify(call.args || {})})`)
           const result = call.name === 'set_pause'
             ? 'ok. You now wait 3.0 seconds of silence before answering. Tell the learner this in one short line and continue.'
-            : 'ok'
+            : call.name === 'set_translation'
+              ? ((call.args || {}).mode === 'off'
+                ? 'ok. From now on speak only English again. Say so in one short line and continue.'
+                : 'ok. From now on, in every turn say it in English first, then say the same in Russian; keep both short. Start now: repeat your last question in both languages.')
+              : call.name === 'set_speed'
+                ? 'ok. Your voice is now played slower. Say so in one short line, also use shorter sentences, and continue.'
+                : 'ok'
           ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: call.id, name: call.name, response: { result } }] } }))
         }
       }
@@ -201,6 +209,9 @@ const system = fill(read('tutor_base.md'), {
   profile: PROFILE,
   topic_instruction: prepared.instruction,
   review_items: 'none yet',
+  translation_rule: args.includes('--translate')
+    ? 'The learner has asked you to translate everything you say. In every turn say it in English first, then say the same in Russian, and keep both short. This is the one exception to "respond in English". If the learner asks you to stop translating, call the function set_translation with off.'
+    : 'If the learner asks you to translate what you say (for example "переводи свои фразы", "translate everything you say"), call the function set_translation with on.',
   recap: '',
 })
 
