@@ -44,6 +44,17 @@ object ReviewProtocol {
                             }
                         }
                     }
+                    putJsonObject("vocabulary") {
+                        put("type", "ARRAY")
+                        putJsonObject("items") {
+                            put("type", "OBJECT")
+                            putJsonObject("properties") {
+                                putJsonObject("english") { put("type", "STRING") }
+                                putJsonObject("native") { put("type", "STRING") }
+                            }
+                            putJsonArray("required") { add("english"); add("native") }
+                        }
+                    }
                 }
                 putJsonArray("required") { add("summary"); add("objective"); add("corrections") }
             }
@@ -77,6 +88,14 @@ object ReviewProtocol {
                 null
             }
         }
-        return ReviewResult(summary, objective, corrections)
+        // A word counts only when the tutor really said it in this session; older records have no list.
+        val spoken = source.turns.joinToString(" ") { it.tutor }.lowercase()
+        val vocabulary = (value["vocabulary"] as? JsonArray).orEmpty().mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val english = (item["english"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val native = (item["native"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            if (english.isEmpty() || native.isEmpty() || english.lowercase() !in spoken) null else VocabItem(english, native)
+        }.distinctBy { it.english.lowercase() }
+        return ReviewResult(summary, objective, corrections, vocabulary)
     }
 }

@@ -1,30 +1,604 @@
 [
-  {"id": "free-talk", "title": "Free Talk", "request": "Free conversation about everyday life, work, hobbies and plans", "levels": ["A1", "A2", "B1", "B2", "C1", "C2"], "category": "discussion", "icon": "forum"},
-  {"id": "introduce-yourself", "title": "Introducing Yourself", "request": "Meeting someone new and introducing yourself: name, country, job and hobbies", "levels": ["A1", "A2"], "category": "everyday", "icon": "waving_hand"},
-  {"id": "family", "title": "Your Family", "request": "Talking about your family members and what they do", "levels": ["A1", "A2"], "category": "everyday", "icon": "family_restroom"},
-  {"id": "daily-routine", "title": "Daily Routine", "request": "Describing your daily routine, from morning to evening", "levels": ["A1", "A2"], "category": "everyday", "icon": "schedule"},
-  {"id": "cafe", "title": "At the Café", "request": "Ordering a coffee and a snack at a café", "levels": ["A1", "A2"], "category": "services", "icon": "local_cafe"},
-  {"id": "restaurant", "title": "At the Restaurant", "request": "Ordering food and paying at a restaurant", "levels": ["A1", "A2", "B1"], "category": "services", "icon": "restaurant"},
-  {"id": "shopping", "title": "Shopping", "request": "Shopping for clothes in a store", "levels": ["A1", "A2", "B1"], "category": "services", "icon": "shopping_bag"},
-  {"id": "directions", "title": "Asking for Directions", "request": "Asking for and following directions in a city", "levels": ["A1", "A2", "B1"], "category": "travel", "icon": "directions"},
-  {"id": "weekend-plans", "title": "Weekend Plans with a Friend", "request": "Making plans for the weekend with a friend", "levels": ["A2", "B1"], "category": "everyday", "icon": "event"},
-  {"id": "phone-appointment", "title": "Booking an Appointment by Phone", "request": "Calling to book an appointment at a hair salon or a dentist", "levels": ["A2", "B1"], "category": "services", "icon": "phone_in_talk"},
-  {"id": "train-tickets", "title": "Buying Train Tickets", "request": "Buying train tickets at a station and asking about times and platforms", "levels": ["A2", "B1"], "category": "travel", "icon": "train"},
-  {"id": "hotel", "title": "Hotel Check-in", "request": "Checking in at a hotel", "levels": ["A2", "B1", "B2"], "category": "travel", "icon": "hotel"},
-  {"id": "campsite", "title": "Campsite Check-in", "request": "Checking in at a campsite", "levels": ["A2", "B1", "B2"], "category": "travel", "icon": "park"},
-  {"id": "airport", "title": "At the Airport", "request": "Checking in at the airport and going through security", "levels": ["A2", "B1", "B2"], "category": "travel", "icon": "flight"},
-  {"id": "doctor", "title": "Doctor Visit", "request": "Visiting a doctor and describing symptoms", "levels": ["A2", "B1", "B2"], "category": "services", "icon": "local_hospital"},
-  {"id": "faulty-product", "title": "Returning a Faulty Product", "request": "Returning a faulty product to a store and asking for a refund or a replacement", "levels": ["B1", "B2"], "category": "services", "icon": "assignment_return"},
-  {"id": "renting-apartment", "title": "Renting an Apartment", "request": "Visiting an apartment to rent and asking the landlord questions", "levels": ["B1", "B2"], "category": "services", "icon": "apartment"},
-  {"id": "car-mechanic", "title": "At the Car Mechanic", "request": "Taking your car to a mechanic and describing the problem", "levels": ["B1", "B2"], "category": "services", "icon": "car_repair"},
-  {"id": "travel-story", "title": "Telling a Travel Story", "request": "Telling a friend the story of a memorable trip", "levels": ["B1", "B2", "C1"], "category": "travel", "icon": "luggage"},
-  {"id": "standup-meeting", "title": "Daily Stand-up Meeting", "request": "A daily stand-up meeting with an engineering team: progress, plans and blockers", "levels": ["B1", "B2", "C1"], "category": "work", "icon": "groups"},
-  {"id": "job-interview", "title": "Job Interview", "request": "A job interview for an engineering position", "levels": ["B1", "B2", "C1", "C2"], "category": "work", "icon": "work"},
-  {"id": "client-call", "title": "Technical Call with a Client", "request": "A technical video call with a client about project requirements, progress and problems", "levels": ["B1", "B2", "C1", "C2"], "category": "work", "icon": "headset_mic"},
-  {"id": "project-presentation", "title": "Presenting a Project", "request": "Presenting an embedded hardware project to an audience and answering their questions", "levels": ["B2", "C1", "C2"], "category": "work", "icon": "slideshow"},
-  {"id": "technical-design", "title": "Discussing a Technical Design", "request": "Discussing the design of a technical solution with a colleague and comparing options", "levels": ["B2", "C1", "C2"], "category": "work", "icon": "architecture"},
-  {"id": "news", "title": "Discussing the News", "request": "Discussing recent news and current events", "levels": ["B2", "C1", "C2"], "category": "discussion", "icon": "newspaper"},
-  {"id": "salary-negotiation", "title": "Salary Negotiation", "request": "Negotiating salary and conditions after a job offer", "levels": ["B2", "C1", "C2"], "category": "work", "icon": "payments"},
-  {"id": "debate", "title": "Debating a Current Topic", "request": "Debating a current topic, such as remote work or artificial intelligence, and defending an opinion", "levels": ["C1", "C2"], "category": "discussion", "icon": "balance"},
-  {"id": "difficult-feedback", "title": "Giving Difficult Feedback", "request": "Giving difficult feedback to a colleague about their work", "levels": ["C1", "C2"], "category": "work", "icon": "rate_review"}
+  {
+    "id": "free-talk",
+    "title": "Free Talk",
+    "request": "Free conversation about everyday life, work, hobbies and plans",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "discussion",
+    "icon": "forum"
+  },
+  {
+    "id": "phrase-of-the-day",
+    "title": "Three Phrases of the Day",
+    "request": "A short, fun exercise: teach the learner three useful everyday English phrases or idioms on one theme that you choose (a different theme each session). For each phrase: say it, explain it simply, give one example from real life, then ask the learner to make their own sentence about their life with it. At the end, have a one-minute chat in which the learner must use all three.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "tips_and_updates"
+  },
+  {
+    "id": "quick-translation",
+    "title": "Quick Translation",
+    "request": "A fast translation drill. Say a short everyday sentence in the learner's native language and ask the learner to say it in English; then give the natural English version, have them repeat it once if it differed, and go to the next one. Start very easy and get harder step by step; mix daily life, travel and work. About twelve sentences, then tell the learner their score in a fun way. This scenario tells the tutor to say the sentences to translate in the learner's native language.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "translate"
+  },
+  {
+    "id": "survival-cafe",
+    "title": "Ready Phrases: Café and Restaurant",
+    "request": "A drill of ready-made phrases, not a role-play. Describe a small situation in a café or restaurant (getting a table, ordering, asking what a dish is, something is wrong with the order, asking for the bill, splitting the bill) and ask the learner what they would say. Then give the standard phrase a native speaker uses, have the learner repeat it, and move to the next situation. About eight situations, then a quick-fire round on all of them.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "local_cafe"
+  },
+  {
+    "id": "survival-airport",
+    "title": "Ready Phrases: Airport and Flight",
+    "request": "A drill of ready-made phrases, not a role-play. Describe a small situation at an airport or on a plane (check-in, baggage allowance, a delayed or cancelled flight, security, asking for the gate, a missed connection, lost luggage, asking the flight attendant for something) and ask the learner what they would say. Then give the standard phrase, have the learner repeat it, and move on. About eight situations, then a quick-fire round on all of them.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "flight"
+  },
+  {
+    "id": "survival-hotel-taxi",
+    "title": "Ready Phrases: Hotel, Taxi, Pharmacy",
+    "request": "A drill of ready-made phrases, not a role-play. Describe a small travel situation (a problem with the hotel room, late check-out, asking the reception for a recommendation, telling a taxi driver where to go and asking the price, buying something for a cold or a headache at a pharmacy, asking for directions) and ask the learner what they would say. Then give the standard phrase, have the learner repeat it, and move on. About eight situations, then a quick-fire round.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "hotel"
+  },
+  {
+    "id": "survival-conference",
+    "title": "Ready Phrases: Conference",
+    "request": "A drill of ready-made phrases for an international medical congress, not a role-play. Describe a small situation (registering, introducing yourself to a stranger at a coffee break, asking a speaker a question after a talk, asking someone to repeat or speak more slowly, politely disagreeing, exchanging contacts, suggesting to stay in touch, asking where a session is) and ask the learner what they would say. Then give the standard phrase, have the learner repeat it, and move on. About eight situations, then a quick-fire round.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "groups"
+  },
+  {
+    "id": "retell-a-story",
+    "title": "Listen and Retell",
+    "request": "Tell the learner a short, funny or surprising story of about 80 words at their level (a new one each session). Then ask them to retell it in their own words. Help with missing words, then ask three questions about the story and one question about a similar thing in the learner's own life. Then tell a second, slightly harder story and do the same.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "auto_stories"
+  },
+  {
+    "id": "twenty-questions",
+    "title": "Game: Twenty Questions",
+    "request": "Play a guessing game. Think of an object, an animal, a place or a famous person, and let the learner find it by asking yes-or-no questions; answer and give small hints when they are stuck. Count the questions. Then swap: the learner thinks of something and you ask the questions. The game practises forming questions correctly, so pay particular attention to question word order.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "quiz"
+  },
+  {
+    "id": "pronunciation-sounds",
+    "title": "Pronunciation: Tricky Sounds",
+    "request": "A pronunciation drill, not a conversation and not a role-play. The learner is a Russian speaker. Work on the sounds Russian speakers find hardest, one group per round: th (think, this), w and v (west, vest), long and short i (sheep, ship), the two a sounds (bad, bed, bud), final consonants that must stay voiced (bag, not back), and the English r. In each round: say one short everyday word slowly and clearly, then at normal speed, and ask the learner to repeat it. Listen to how it really sounded. If it was right, say so in a word and go on. If it was off, say plainly what you heard instead (for example: I heard 'sink', not 'think'), explain in one short sentence what to do with the tongue or lips, and let them try once more; never more than two tries per word. After four or five words, give one short sentence that uses them and ask the learner to say the whole sentence. Be honest: do not praise a word that sounded wrong. Keep it light and quick.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "drills",
+    "icon": "headset_mic"
+  },
+  {
+    "id": "small-talk-commute",
+    "title": "Small Talk on the Way to Work",
+    "request": "A relaxed chat between friends while the learner drives to or from work: how the day is going, plans, news, the weekend, small things that happened. Keep it light and funny, and react to what the learner says with real interest.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "everyday",
+    "icon": "forum"
+  },
+  {
+    "id": "med-patient-history",
+    "title": "Taking a Patient's History",
+    "request": "Role-play in a clinic: the learner is a urologist and the tutor plays an English-speaking patient with bladder problems (for example needing to pass urine very often, urgency, leaking). The learner practises greeting the patient, asking about symptoms and their duration, past illnesses and medication, and explaining the next steps in plain English that a patient understands. The patient is a little nervous and sometimes does not know medical words. This is language practice only.",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "medical_services"
+  },
+  {
+    "id": "med-explain-procedure",
+    "title": "Explaining a Procedure to a Patient",
+    "request": "Role-play in a clinic: the learner is a urologist explaining a procedure to an English-speaking patient played by the tutor (the learner chooses it: for example a urodynamic study, a cystoscopy, botulinum toxin injections into the bladder, or learning intermittent self-catheterisation). The learner practises explaining in plain English what will happen, how to prepare, what it feels like, the possible risks and what to do afterwards, and answering the worried patient's questions. This is language practice only.",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "medical_services"
+  },
+  {
+    "id": "med-lay-terms",
+    "title": "Medical English: Plain and Professional Words",
+    "request": "A vocabulary drill for a urologist. Say a plain-English word or phrase that patients use (for example pee, wet the bed, a waterworks problem, kidney stones) and ask for the professional term, or the other way round. Then ask the learner to use the word in one sentence to a patient or to a colleague. About twelve items around the bladder, the kidneys, the pelvic floor, symptoms and examinations. Correct pronunciation of the terms gently.",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "biotech"
+  },
+  {
+    "id": "med-case-presentation",
+    "title": "Presenting a Clinical Case",
+    "request": "The learner presents an anonymous clinical case to colleagues at an international meeting; the tutor plays a friendly colleague in the audience. The learner practises the usual structure and its phrases: the patient's age and main complaint, the history, the findings of examinations, the diagnosis, the treatment and the outcome, and the lesson of the case. Then the colleague asks three questions. The learner must not give any real patient's name or identifying details. This is language practice only.",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "slideshow"
+  },
+  {
+    "id": "med-conference-qa",
+    "title": "Questions After Your Talk",
+    "request": "Role-play at an international urology congress: the learner has just given a short talk about their work (they say in one or two sentences what it was about). The tutor plays people in the audience who ask questions: an easy one, one that needs a number or a detail, a critical one, and one that is hard to understand at first. The learner practises thanking for the question, asking to repeat it, buying time, answering clearly, and admitting politely that they do not know.",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "groups"
+  },
+  {
+    "id": "med-conference-smalltalk",
+    "title": "Coffee Break at a Congress",
+    "request": "Role-play at an international medical congress: the tutor plays a doctor from another country whom the learner meets at a coffee break. They introduce themselves, talk about where they work and what they do, the sessions they liked, their cities and travel, and exchange contacts. Friendly, natural small talk between colleagues.",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "local_cafe"
+  },
+  {
+    "id": "med-journal-club",
+    "title": "Talking About a Paper",
+    "request": "A conversation between two colleagues about a scientific paper the learner has read recently (the learner says which one). The learner practises saying what the aim was, how the study was done, what was found, what its limits are and what it changes in practice, with the phrases doctors really use for this. The tutor asks simple, curious questions and helps with the wording; it does not judge the science.",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "newspaper"
+  },
+  {
+    "id": "med-colleague-call",
+    "title": "A Call with a Colleague Abroad",
+    "request": "Role-play: a video call with a doctor from a clinic abroad, played by the tutor. The learner wants to arrange a short visit to their department to observe their work. They practise introducing themselves and their experience, saying what they want to see, agreeing on dates, and asking about documents, language and accommodation.",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "phone_in_talk"
+  },
+  {
+    "id": "pronunciation-medical",
+    "title": "Pronunciation: Medical Terms",
+    "request": "A pronunciation drill of medical words, not a conversation and not a role-play. The learner is a Russian-speaking physician (urology) who knows these terms in writing but stresses them the Russian way. Take words where English stress or vowels differ from Russian, a few per round, for example: urology, urologist, urinary, urethra, ureter, catheter, catheterization, bladder, kidney, prostate, incontinence, urgency, frequency, diagnosis, analysis, anaesthesia, antibiotic, surgery, surgeon, patient, symptom, chronic, neurogenic, cystoscopy, ultrasound, biopsy, procedure, laboratory, medicine. For each word: say it slowly with clear stress, then at normal speed, and ask the learner to repeat it. Listen to how it really sounded. If the stress or a vowel was wrong, say plainly what you heard, say where the stress goes (for example: the stress is on the second part: u-RO-lo-gy), and let them try once more; never more than two tries per word. After every four words, ask the learner to say one short sentence a doctor would really say with one of them. Be honest: do not praise a word that sounded wrong. Never give medical advice.",
+    "levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "medical",
+    "icon": "local_hospital"
+  },
+  {
+    "id": "introduce-yourself",
+    "title": "Introducing Yourself",
+    "request": "Meeting someone new and introducing yourself: name, country, job and hobbies",
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "category": "everyday",
+    "icon": "waving_hand"
+  },
+  {
+    "id": "family",
+    "title": "Your Family",
+    "request": "Talking about your family members and what they do",
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "category": "everyday",
+    "icon": "family_restroom"
+  },
+  {
+    "id": "daily-routine",
+    "title": "Daily Routine",
+    "request": "Describing your daily routine, from morning to evening",
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "category": "everyday",
+    "icon": "schedule"
+  },
+  {
+    "id": "cafe",
+    "title": "At the Café",
+    "request": "Ordering a coffee and a snack at a café",
+    "levels": [
+      "A1",
+      "A2"
+    ],
+    "category": "services",
+    "icon": "local_cafe"
+  },
+  {
+    "id": "restaurant",
+    "title": "At the Restaurant",
+    "request": "Ordering food and paying at a restaurant",
+    "levels": [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "category": "services",
+    "icon": "restaurant"
+  },
+  {
+    "id": "shopping",
+    "title": "Shopping",
+    "request": "Shopping for clothes in a store",
+    "levels": [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "category": "services",
+    "icon": "shopping_bag"
+  },
+  {
+    "id": "directions",
+    "title": "Asking for Directions",
+    "request": "Asking for and following directions in a city",
+    "levels": [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "category": "travel",
+    "icon": "directions"
+  },
+  {
+    "id": "weekend-plans",
+    "title": "Weekend Plans with a Friend",
+    "request": "Making plans for the weekend with a friend",
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "category": "everyday",
+    "icon": "event"
+  },
+  {
+    "id": "phone-appointment",
+    "title": "Booking an Appointment by Phone",
+    "request": "Calling to book an appointment at a hair salon or a dentist",
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "category": "services",
+    "icon": "phone_in_talk"
+  },
+  {
+    "id": "train-tickets",
+    "title": "Buying Train Tickets",
+    "request": "Buying train tickets at a station and asking about times and platforms",
+    "levels": [
+      "A2",
+      "B1"
+    ],
+    "category": "travel",
+    "icon": "train"
+  },
+  {
+    "id": "hotel",
+    "title": "Hotel Check-in",
+    "request": "Checking in at a hotel",
+    "levels": [
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "category": "travel",
+    "icon": "hotel"
+  },
+  {
+    "id": "campsite",
+    "title": "Campsite Check-in",
+    "request": "Checking in at a campsite",
+    "levels": [
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "category": "travel",
+    "icon": "park"
+  },
+  {
+    "id": "airport",
+    "title": "At the Airport",
+    "request": "Checking in at the airport and going through security",
+    "levels": [
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "category": "travel",
+    "icon": "flight"
+  },
+  {
+    "id": "doctor",
+    "title": "Doctor Visit",
+    "request": "Visiting a doctor and describing symptoms",
+    "levels": [
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "category": "services",
+    "icon": "local_hospital"
+  },
+  {
+    "id": "faulty-product",
+    "title": "Returning a Faulty Product",
+    "request": "Returning a faulty product to a store and asking for a refund or a replacement",
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "category": "services",
+    "icon": "assignment_return"
+  },
+  {
+    "id": "renting-apartment",
+    "title": "Renting an Apartment",
+    "request": "Visiting an apartment to rent and asking the landlord questions",
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "category": "services",
+    "icon": "apartment"
+  },
+  {
+    "id": "car-mechanic",
+    "title": "At the Car Mechanic",
+    "request": "Taking your car to a mechanic and describing the problem",
+    "levels": [
+      "B1",
+      "B2"
+    ],
+    "category": "services",
+    "icon": "car_repair"
+  },
+  {
+    "id": "travel-story",
+    "title": "Telling a Travel Story",
+    "request": "Telling a friend the story of a memorable trip",
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "category": "travel",
+    "icon": "luggage"
+  },
+  {
+    "id": "standup-meeting",
+    "title": "Daily Stand-up Meeting",
+    "request": "A daily stand-up meeting with an engineering team: progress, plans and blockers",
+    "levels": [
+      "B1",
+      "B2",
+      "C1"
+    ],
+    "category": "work",
+    "icon": "groups"
+  },
+  {
+    "id": "job-interview",
+    "title": "Job Interview",
+    "request": "A job interview for an engineering position",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "work"
+  },
+  {
+    "id": "client-call",
+    "title": "Technical Call with a Client",
+    "request": "A technical video call with a client about project requirements, progress and problems",
+    "levels": [
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "headset_mic"
+  },
+  {
+    "id": "project-presentation",
+    "title": "Presenting a Project",
+    "request": "Presenting an embedded hardware project to an audience and answering their questions",
+    "levels": [
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "slideshow"
+  },
+  {
+    "id": "technical-design",
+    "title": "Discussing a Technical Design",
+    "request": "Discussing the design of a technical solution with a colleague and comparing options",
+    "levels": [
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "architecture"
+  },
+  {
+    "id": "news",
+    "title": "Discussing the News",
+    "request": "Discussing recent news and current events",
+    "levels": [
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "discussion",
+    "icon": "newspaper"
+  },
+  {
+    "id": "salary-negotiation",
+    "title": "Salary Negotiation",
+    "request": "Negotiating salary and conditions after a job offer",
+    "levels": [
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "payments"
+  },
+  {
+    "id": "debate",
+    "title": "Debating a Current Topic",
+    "request": "Debating a current topic, such as remote work or artificial intelligence, and defending an opinion",
+    "levels": [
+      "C1",
+      "C2"
+    ],
+    "category": "discussion",
+    "icon": "balance"
+  },
+  {
+    "id": "difficult-feedback",
+    "title": "Giving Difficult Feedback",
+    "request": "Giving difficult feedback to a colleague about their work",
+    "levels": [
+      "C1",
+      "C2"
+    ],
+    "category": "work",
+    "icon": "rate_review"
+  }
 ]

@@ -48,6 +48,9 @@ sealed interface ServerEvent {
     /** The level-check tutor ended the interview ([LiveProtocol.FINISH_LEVEL_CHECK]). */
     data object FinishLevelCheck : ServerEvent
 
+    /** Any other function call of the tutor (see [LiveProtocol.EXTRA_TOOLS]); [args] holds its string arguments. */
+    data class ToolCall(val callId: String, val name: String, val args: Map<String, String>) : ServerEvent
+
     /** A handle that resumes the conversation on a new connection (sent only when resumable). */
     data class ResumptionHandle(val handle: String) : ServerEvent
 
@@ -76,6 +79,35 @@ object LiveProtocol {
     /** The function the level-check session's tutor calls when the interview is over. */
     const val FINISH_LEVEL_CHECK = "finish_level_check"
 
+    /** The learner asked to stop: the tutor has said its closing words. */
+    const val END_SESSION = "end_session"
+
+    /** The learner wants another lesson: the session goes back to choosing one. */
+    const val CHANGE_TOPIC = "change_topic"
+
+    /** Opens one of the lessons listed in the choosing session's instruction. */
+    const val OPEN_LESSON = "open_lesson"
+
+    const val START_LEVEL_CHECK = "start_level_check"
+    const val REVIEW_MISTAKES = "review_mistakes"
+
+    /** Changes the tutor's character; the reply carries the new character's description. */
+    const val SET_PERSONA = "set_persona"
+
+    /** Ученик просит ждать его дольше или отвечать быстрее. */
+    const val SET_PAUSE = "set_pause"
+
+    /** Tools beyond the base two: name to (description, parameter name to description; the first is required). */
+    val EXTRA_TOOLS: Map<String, Pair<String, Map<String, String>>> = mapOf(
+        END_SESSION to ("Ends the practice session. Call it only when the learner asked to stop or declined to practise, after you have said your closing words." to emptyMap()),
+        CHANGE_TOPIC to ("Leaves the current lesson so that the learner can choose another lesson or topic. Call it when the learner asks to change the topic or lesson." to emptyMap()),
+        OPEN_LESSON to ("Opens an existing lesson from the list in your instructions." to mapOf("lesson_id" to "The id of the lesson, exactly as listed.")),
+        START_LEVEL_CHECK to ("Starts the spoken English level check." to emptyMap()),
+        REVIEW_MISTAKES to ("Starts a short drill of the learner's saved mistakes." to emptyMap()),
+        SET_PERSONA to ("Changes your character when the learner asks for a different tutor personality." to mapOf("persona" to "One of: friend, strict, playful, calm.")),
+        SET_PAUSE to ("Changes how long you wait in silence before you answer. Call it when the learner asks for more time to think, asks you not to interrupt, or asks you to answer faster." to mapOf("change" to "One of: longer, shorter, or a number of seconds from 1 to 5.")),
+    )
+
     /**
      * WHAT: Setup for a new connection; with [resumptionHandle] it continues an earlier one.
      * HOW: Sliding-window compression removes the session length limit; resumption is always
@@ -90,6 +122,10 @@ object LiveProtocol {
         resumptionHandle: String?,
         createLessonTool: Boolean = false,
         finishLevelCheckTool: Boolean = false,
+        extraTools: List<String> = emptyList(),
+        patientPauses: Boolean = false,
+        pauseMs: Int = 1500,
+        languageHints: List<String> = emptyList(),
     ): String =
         buildJsonObject {
             putJsonObject("setup") {
@@ -97,6 +133,8 @@ object LiveProtocol {
                 putJsonObject("generationConfig") {
                     putJsonArray("responseModalities") { add("AUDIO") }
                     putJsonObject("speechConfig") {
+                        // Голос и произношение репетитора — всегда английские.
+                        if (languageHints.isNotEmpty()) put("languageCode", languageHints.first())
                         putJsonObject("voiceConfig") {
                             putJsonObject("prebuiltVoiceConfig") { put("voiceName", voice) }
                         }
@@ -105,7 +143,7 @@ object LiveProtocol {
                 putJsonObject("systemInstruction") {
                     putJsonArray("parts") { addJsonObject { put("text", systemInstruction) } }
                 }
-                if (createLessonTool || finishLevelCheckTool) {
+                if (createLessonTool || finishLevelCheckTool || extraTools.isNotEmpty()) {
                     putJsonArray("tools") {
                         addJsonObject {
                             putJsonArray("functionDeclarations") {
@@ -135,11 +173,44 @@ object LiveProtocol {
                                         put("description", "Ends the level check after the interview, so the learner's answers are evaluated.")
                                     }
                                 }
+                                for (tool in extraTools) {
+                                    val (description, parameters) = EXTRA_TOOLS.getValue(tool)
+                                    addJsonObject {
+                                        put("name", tool)
+                                        put("description", description)
+                                        if (parameters.isNotEmpty()) {
+                                            putJsonObject("parameters") {
+                                                put("type", "OBJECT")
+                                                putJsonObject("properties") {
+                                                    parameters.forEach { (name, text) ->
+                                                        putJsonObject(name) {
+                                                            put("type", "STRING")
+                                                            put("description", text)
+                                                        }
+                                                    }
+                                                }
+                                                putJsonArray("required") { add(parameters.keys.first()) }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                putJsonObject("inputAudioTranscription") {}
+                if (patientPauses) {
+                    // A language learner pauses to think: wait longer before taking the turn.
+                    putJsonObject("realtimeInputConfig") {
+                        putJsonObject("automaticActivityDetection") {
+                            put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW")
+                            put("silenceDurationMs", pauseMs)
+                        }
+                    }
+                }
+                putJsonObject("inputAudioTranscription") {
+                    // Без подсказки сервер угадывает язык сам и слышит русский как испанский или итальянский.
+                    if (languageHints.isNotEmpty()) putJsonArray("languageCodes") { languageHints.forEach { add(it) } }
+                }
                 putJsonObject("outputAudioTranscription") {}
                 putJsonObject("contextWindowCompression") { putJsonObject("slidingWindow") {} }
                 putJsonObject("sessionResumption") {
@@ -169,6 +240,24 @@ object LiveProtocol {
      */
     fun startMessage(resume: Boolean): String =
         buildJsonObject { putJsonObject("realtimeInput") { put("text", if (resume) "Resume" else "Start") } }.toString()
+
+    /** A control message from the app, for example a steering-wheel button; the base template explains the brackets. */
+    fun textMessage(text: String): String =
+        buildJsonObject { putJsonObject("realtimeInput") { put("text", text) } }.toString()
+
+    /** Answers a tool call with a short [result], so that the tutor can go on. */
+    fun toolResultMessage(callId: String, name: String, result: String): String =
+        buildJsonObject {
+            putJsonObject("toolResponse") {
+                putJsonArray("functionResponses") {
+                    addJsonObject {
+                        put("id", callId)
+                        put("name", name)
+                        putJsonObject("response") { put("result", result) }
+                    }
+                }
+            }
+        }.toString()
 
     /** Answers a [CREATE_LESSON] call that failed, so the tutor tells the learner and asks again. */
     fun createLessonErrorMessage(callId: String, error: String): String =
@@ -220,6 +309,14 @@ object LiveProtocol {
                 events += ServerEvent.FinishLevelCheck
                 return@forEach
             }
+            if (name != null && name in EXTRA_TOOLS) {
+                val callId = (call["id"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                val values = (call["args"] as? JsonObject).orEmpty().mapNotNull { (key, value) ->
+                    (value as? JsonPrimitive)?.contentOrNull?.trim()?.let { key to it }
+                }.toMap()
+                events += ServerEvent.ToolCall(callId, name, values)
+                return@forEach
+            }
             if (name != CREATE_LESSON) return@forEach
             val id = (call["id"] as? JsonPrimitive)?.contentOrNull ?: return@forEach
             val args = call["args"] as? JsonObject
@@ -231,4 +328,18 @@ object LiveProtocol {
         if ("goAway" in root) events += ServerEvent.GoAway
         return events
     }
+}
+
+/** Код языка (BCP-47) по названию родного языка из настроек; null, если название незнакомо. */
+internal fun languageCodeOf(name: String): String? = when (name.trim().lowercase()) {
+    "russian", "русский" -> "ru-RU"
+    "ukrainian" -> "uk-UA"
+    "romanian" -> "ro-RO"
+    "german" -> "de-DE"
+    "french" -> "fr-FR"
+    "spanish" -> "es-ES"
+    "italian" -> "it-IT"
+    "polish" -> "pl-PL"
+    "turkish" -> "tr-TR"
+    else -> null
 }

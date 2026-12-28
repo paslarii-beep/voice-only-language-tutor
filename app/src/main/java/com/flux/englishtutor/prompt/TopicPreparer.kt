@@ -41,6 +41,24 @@ class TopicPreparer {
         ReviewProtocol.parseResponse(generate(apiKey, model, ReviewProtocol.requestBody(prompt)), source)
             ?: throw IOException("The text model returned an invalid session review.")
 
+    /**
+     * WHAT: The plain text of a PDF, read by the text model.
+     * HOW: The file travels inline in the request; a long document takes minutes, hence the slow client.
+     * Throws IOException when the request fails or no text comes back.
+     */
+    suspend fun extractPdf(apiKey: String, model: String, pdf: ByteArray): String {
+        val request = Request.Builder()
+            .url(TopicProtocol.url(model))
+            .header("x-goog-api-key", apiKey)
+            .post(TopicProtocol.pdfRequestBody(pdf).toRequestBody(JSON))
+            .build()
+        val body = slowHttp.newCall(request).awaitBody()
+        if (TopicProtocol.cutShort(body)) {
+            throw IOException("PDF слишком длинный: Gemini не успевает выдать весь текст. Разделите файл на части по 20–30 страниц или сохраните его как Word или EPUB.")
+        }
+        return TopicProtocol.parseText(body) ?: throw IOException("Из PDF не удалось получить текст.")
+    }
+
     /** The successful response body; cancellation also ends the underlying request. */
     private suspend fun generate(apiKey: String, model: String, body: String): String {
         val request = Request.Builder()
@@ -58,6 +76,11 @@ class TopicPreparer {
         val http: OkHttpClient = OkHttpClient.Builder()
             .callTimeout(90, TimeUnit.SECONDS)
             .readTimeout(90, TimeUnit.SECONDS)
+            .build()
+        val slowHttp: OkHttpClient = http.newBuilder()
+            .callTimeout(6, TimeUnit.MINUTES)
+            .readTimeout(6, TimeUnit.MINUTES)
+            .writeTimeout(2, TimeUnit.MINUTES)
             .build()
     }
 }

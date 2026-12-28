@@ -12,6 +12,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
@@ -26,6 +27,9 @@ import kotlinx.serialization.json.put
  * (ui/LessonVisuals.kt); these come from the catalog only and are never saved, and lessons created by
  * voice have none.
  */
+/** Растёт, когда меняются правила подготовки сценариев (prompts/topic_preparation.md). */
+const val PREPARATION_VERSION = 2
+
 data class Lesson(
     val id: String,
     val title: String,
@@ -33,6 +37,8 @@ data class Lesson(
     val custom: Boolean = false,
     val instruction: String? = null,
     val instructionLevel: String? = null,
+    /** Версия правил, по которым готовился [instruction]; сценарий старой версии готовится заново. */
+    val instructionVersion: Int = PREPARATION_VERSION,
     val lastOpened: Long? = null,
     val recap: String? = null,
     val transcript: String = "",
@@ -50,7 +56,7 @@ data class Lesson(
      * replace it. Restart clears [lastOpened], so a restarted lesson is prepared again for a new level.
      */
     fun reusableInstruction(level: String): String? =
-        instruction?.takeIf { instructionLevel == level || lastOpened != null }
+        instruction?.takeIf { instructionVersion == PREPARATION_VERSION && (instructionLevel == level || lastOpened != null) }
 }
 
 /**
@@ -87,6 +93,7 @@ object LessonJson {
             put("custom", lesson.custom)
             lesson.instruction?.let { put("instruction", it) }
             lesson.instructionLevel?.let { put("instructionLevel", it) }
+            put("instructionVersion", lesson.instructionVersion)
             lesson.lastOpened?.let { put("lastOpened", it) }
             lesson.recap?.let { put("recap", it) }
             if (lesson.transcript.isNotEmpty()) put("transcript", lesson.transcript)
@@ -125,6 +132,9 @@ object LessonJson {
         custom = o["custom"]?.jsonPrimitive?.booleanOrNull ?: false,
         instruction = o["instruction"]?.jsonPrimitive?.contentOrNull,
         instructionLevel = o["instructionLevel"]?.jsonPrimitive?.contentOrNull,
+        // Файл без версии записан до её появления: готовый сценарий в нём — старого образца.
+        instructionVersion = o["instructionVersion"]?.jsonPrimitive?.intOrNull
+            ?: if (o["instruction"]?.jsonPrimitive?.contentOrNull == null) PREPARATION_VERSION else 1,
         lastOpened = o["lastOpened"]?.jsonPrimitive?.longOrNull,
         recap = o["recap"]?.jsonPrimitive?.contentOrNull,
         transcript = o["transcript"]?.jsonPrimitive?.contentOrNull ?: "",

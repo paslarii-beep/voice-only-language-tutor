@@ -24,7 +24,7 @@ class SessionReviewStore internal constructor(private val dir: File) {
             dir.mkdirs()
             val tmp = File(dir, "${record.id}.json.tmp")
             tmp.writeText(ReviewJson.encode(record))
-            if (!tmp.renameTo(File(dir, "${record.id}.json"))) throw IOException("Could not save the session review.")
+            if (!com.flux.englishtutor.lesson.replaceFile(tmp, File(dir, "${record.id}.json"))) throw IOException("Could not save the session review.")
         }
     }
 
@@ -38,7 +38,7 @@ class SessionReviewStore internal constructor(private val dir: File) {
             for (file in files.sortedBy { it.name }) {
                 try {
                     val record = read(file)
-                    if (record.source.lessonId == lessonId) records += record
+                    if (lessonId == ALL_LESSONS || record.source.lessonId == lessonId) records += record
                 } catch (e: IOException) {
                     unreadable += file.name
                 }
@@ -61,5 +61,9 @@ class SessionReviewStore internal constructor(private val dir: File) {
         throw IOException("Incomplete session review: ${file.name}", e)
     }
 
-    private companion object { val lock = Mutex() }
+    companion object {
+        /** Lists the reviews of every lesson (the "Сводки" screen). */
+        const val ALL_LESSONS = "*"
+        private val lock = Mutex()
+    }
 }

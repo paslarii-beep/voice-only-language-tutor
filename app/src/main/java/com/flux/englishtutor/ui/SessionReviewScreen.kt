@@ -76,6 +76,12 @@ internal fun SessionReviewContent(record: SessionReview) {
         Text(record.result.summary, style = MaterialTheme.typography.bodyLarge)
         Text("Next practice goal", style = MaterialTheme.typography.titleMedium)
         Text(record.result.objective, style = MaterialTheme.typography.bodyLarge)
+        if (record.result.vocabulary.isNotEmpty()) {
+            Text("New words", style = MaterialTheme.typography.titleMedium)
+            record.result.vocabulary.forEach { word ->
+                Text("${word.english} — ${word.native}", style = MaterialTheme.typography.bodyLarge)
+            }
+        }
         if (record.result.corrections.isEmpty()) Text("No supported grammar or vocabulary corrections to show.")
         record.result.corrections.forEach { correction ->
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
@@ -143,6 +149,7 @@ fun SavedReviewsScreen(
                     ElevatedCard(onClick = { selectedId = record.id }, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(reviewDate(record.time), style = MaterialTheme.typography.titleMedium)
+                            Text(record.source.lessonTitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             Text(record.result.summary, style = MaterialTheme.typography.bodyLarge)
                         }
                     }

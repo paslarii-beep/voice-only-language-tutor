@@ -24,32 +24,34 @@ class PromptsTest {
     @Test
     fun tutorBase_assembledInstructionHasLevelLanguageCorrectionsAndTopic() {
         val template = asset(Prompts.TUTOR_BASE)
-        listOf("{{level}}", "{{native_language}}", "{{topic_instruction}}", "{{recap}}").forEach {
+        listOf(
+            "{{level}}", "{{native_language}}", "{{topic_instruction}}", "{{recap}}",
+            "{{persona}}", "{{profile}}", "{{review_items}}",
+        ).forEach {
             assertTrue("missing $it", it in template)
         }
         val filled = Prompts.fill(
             template,
             mapOf(
                 "level" to "B2", "native_language" to "Romanian", "topic_instruction" to "TOPIC-MARKER",
-                "recap" to "RECAP-MARKER",
+                "recap" to "RECAP-MARKER", "persona" to "PERSONA-MARKER", "profile" to "PROFILE-MARKER",
+                "review_items" to "REVIEW-MARKER",
             ),
         )
+        listOf(
+            "PERSONA-MARKER", "PROFILE-MARKER", "REVIEW-MARKER", "end_session", "change_topic", "set_persona",
+            "closing summary", "square brackets", "cannot look at a screen", "check each such word once",
+        ).forEach { assertTrue("missing $it", it in filled) }
         assertTrue("B2" in filled)
         assertTrue("Romanian" in filled)
         assertTrue("TOPIC-MARKER" in filled)
-        assertTrue("correct only that one" in filled)
         listOf(
-            "ask the learner to repeat it", "Explanation:", "Check:", "the original mistake is not a try",
-            "skip step 4", "Free turn:", "Do not correct or rephrase anything in it", "the correction is finished", "Revisit, only if the point is not mastered",
+            "Tool 1, the quiet recast", "Tool 2, the spoken correction", "Can you say it?",
+            "None of your own last three turns has a spoken correction in it",
+            "They did not repeat and simply went on talking",
             "Welcome back:", "Warm-up:", "Only if this level is A1 or A2",
             "the learner's level is B2",
         ).forEach { assertTrue("missing $it", it in filled) }
-        listOf(
-            "Rephrase steps:", "A more natural way to say it",
-            "The learner gets two tries to repeat it; their original sentence is not a try.",
-            "unnatural word order or phrasing is never a minor slip", "do not correct or rephrase anything else",
-        ).forEach { assertTrue("missing $it", it in filled) }
-        assertTrue("two tries" in filled)
         assertTrue("step out of the role briefly" in filled)
         assertTrue("Speak calmly and clearly" in filled)
         assertTrue("RECAP-MARKER" in filled)
@@ -91,8 +93,12 @@ class PromptsTest {
     @Test
     fun newLesson_hasPlaceholdersStartAndTool() {
         val template = asset(Prompts.NEW_LESSON)
-        listOf("{{level}}", "{{native_language}}").forEach { assertTrue("missing $it", it in template) }
-        val filled = Prompts.fill(template, mapOf("level" to "B1", "native_language" to "Romanian"))
+        val placeholders = listOf("level", "native_language", "persona", "profile", "greeting", "continue_hint", "level_note", "lessons")
+        placeholders.forEach { assertTrue("missing $it", "{{$it}}" in template) }
+        val filled = Prompts.fill(template, placeholders.associateWith { "X-$it" } + mapOf("level" to "B1", "native_language" to "Romanian"))
+        listOf("open_lesson", "review_mistakes", "end_session", "set_persona", "X-lessons", "X-greeting").forEach {
+            assertTrue("missing $it", it in filled)
+        }
         assertTrue("\"Start\"" in filled)
         assertTrue("create_lesson" in filled)
         assertTrue("Do not translate" in filled)
@@ -130,7 +136,8 @@ class PromptsTest {
     @Test
     fun sessionReview_selectsOnlyCorrectionsWorthKeeping() {
         val template = asset(Prompts.SESSION_REVIEW)
-        listOf("{{level}}", "{{source}}").forEach { assertTrue("missing $it", it in template) }
+        listOf("{{level}}", "{{source}}", "{{native_language}}").forEach { assertTrue("missing $it", it in template) }
+        assertTrue("vocabulary" in template)
         assertTrue("worth keeping" in template)
         assertTrue("Skip trivial slips" in template)
         assertTrue("saved automatically" in template)

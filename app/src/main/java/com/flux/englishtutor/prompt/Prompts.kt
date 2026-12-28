@@ -37,6 +37,9 @@ object Prompts {
     /** Text-model meta-prompt grading a level check; placeholders: level, native_language, transcript. */
     const val LEVEL_CHECK_EVALUATION = "prompts/level_check_evaluation.md"
 
+    /** Text-model meta-prompt for a lesson about an imported text; placeholders: level, native_language, title, text. */
+    const val DOCUMENT_PREPARATION = "prompts/document_preparation.md"
+
     /** Reads an asset template; throws IOException when it is missing. */
     suspend fun load(context: Context, path: String): String = withContext(Dispatchers.IO) {
         context.assets.open(path).bufferedReader().use { it.readText() }

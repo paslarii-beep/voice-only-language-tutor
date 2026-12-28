@@ -71,7 +71,7 @@ class LessonStore internal constructor(
             dir.mkdirs()
             val tmp = File(dir, "${lesson.id}.json.tmp")
             tmp.writeText(LessonJson.encode(lesson))
-            if (!tmp.renameTo(fileOf(lesson.id))) throw IOException("Could not save the lesson.")
+            if (!replaceFile(tmp, fileOf(lesson.id))) throw IOException("Could not save the lesson.")
         }
     }
 

@@ -18,7 +18,14 @@ data class ReviewCorrection(
     val tutorTurn: Int,
     val kind: String,
 )
-data class ReviewResult(val summary: String, val objective: String, val corrections: List<ReviewCorrection>)
+/** A word or phrase the learner lacked or was taught in the session, with its meaning in the native language. */
+data class VocabItem(val english: String, val native: String)
+data class ReviewResult(
+    val summary: String,
+    val objective: String,
+    val corrections: List<ReviewCorrection>,
+    val vocabulary: List<VocabItem> = emptyList(),
+)
 data class SessionReview(val id: String, val time: Long, val source: ReviewSource, val result: ReviewResult)
 data class ReviewEndState(
     val source: ReviewSource,
@@ -74,6 +81,14 @@ object ReviewJson {
                         put("learnerTurn", correction.learnerTurn)
                         put("tutorTurn", correction.tutorTurn)
                         put("kind", correction.kind)
+                    }
+                }
+            }
+            putJsonArray("vocabulary") {
+                record.result.vocabulary.forEach { item ->
+                    addJsonObject {
+                        put("english", item.english)
+                        put("native", item.native)
                     }
                 }
             }

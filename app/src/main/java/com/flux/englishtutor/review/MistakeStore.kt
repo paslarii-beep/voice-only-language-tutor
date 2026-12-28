@@ -36,7 +36,7 @@ class MistakeStore internal constructor(private val dir: File) {
             dir.mkdirs()
             val tmp = File(dir, "$id.json.tmp")
             tmp.writeText(MistakeJson.encode(record))
-            if (!tmp.renameTo(file)) throw IOException("Could not save the mistake.")
+            if (!com.flux.englishtutor.lesson.replaceFile(tmp, file)) throw IOException("Could not save the mistake.")
             record
         }
     }

@@ -10,7 +10,9 @@ import com.flux.englishtutor.settings.AppSettings
 import kotlinx.serialization.json.*
 
 internal object MistakePractice {
-    fun canStart(count: Int): Boolean = count in 1..5
+    const val MAX_PAIRS = 5
+
+    fun canStart(count: Int): Boolean = count in 1..MAX_PAIRS
 
     /**
      * WHAT: Builds the selected-only instruction with the current level and language help.

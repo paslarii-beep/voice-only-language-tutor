@@ -9,6 +9,8 @@ package com.flux.englishtutor.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,7 +61,7 @@ import com.flux.englishtutor.settings.AppSettings
  * WHAT: Lists available lessons and exposes settings, level checks, saved level history and saved mistakes.
  * HOW: Session actions require an API key; local history/mistakes callbacks are independent of sessions.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     settings: AppSettings,
@@ -77,6 +79,11 @@ fun HomeScreen(
     onOpenMistakes: () -> Unit,
     onOpenReviews: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onAddText: () -> Unit = {},
+    onOpenWords: () -> Unit = {},
+    onOpenSetup: () -> Unit = {},
+    onOpenAllReviews: () -> Unit = {},
+    usageLine: String? = null,
 ) {
     var chooseCreation by rememberSaveable { mutableStateOf(false) }
     if (chooseCreation) {
@@ -103,7 +110,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("English Tutor", fontWeight = FontWeight.SemiBold) },
+                title = { Text("Voice Tutor", fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
@@ -141,11 +148,35 @@ fun HomeScreen(
                     OutlinedButton(onClick = onCheckLevel, enabled = settings.hasApiKey) { Text("Check my level") }
                 }
             }
-            item {
-                OutlinedButton(onClick = onOpenLevelHistory) { Text("Level history") }
+            if (usageLine != null) {
+                item {
+                    Text(
+                        text = usageLine,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             item {
-                OutlinedButton(onClick = onOpenMistakes) { Text("My mistakes") }
+                // Кнопки переносятся на следующую строку, если не помещаются по ширине.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OutlinedButton(onClick = onOpenLevelHistory) { Text("Level history") }
+                    OutlinedButton(onClick = onOpenMistakes) { Text("My mistakes") }
+                    OutlinedButton(onClick = onOpenWords) { Text("Мои слова") }
+                    OutlinedButton(onClick = onOpenAllReviews) { Text("Сводки") }
+                }
+            }
+            item {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Button(onClick = onAddText) { Text("Добавить текст") }
+                    OutlinedButton(onClick = onOpenSetup) { Text("Подготовка к машине") }
+                }
             }
             if (!settings.hasApiKey) {
                 item { ApiKeyMissingCard(onOpenSettings) }

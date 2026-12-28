@@ -55,5 +55,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    // Android Auto: the media service, the steering-wheel buttons and the car connection.
+    implementation("androidx.media:media:1.7.0")
+    implementation("androidx.car.app:app:1.4.0")
     testImplementation("junit:junit:4.13.2")
 }

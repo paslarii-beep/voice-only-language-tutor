@@ -3,6 +3,7 @@ package com.flux.englishtutor.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,25 +28,31 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.flux.englishtutor.audio.VoicePreview
+import com.flux.englishtutor.conversation.plainError
 import com.flux.englishtutor.settings.AppSettings
 
 import java.util.Locale
@@ -72,6 +79,11 @@ fun SettingsScreen(
     var speakingSpeed by remember { mutableFloatStateOf(initial.speakingSpeed) }
     var liveModel by remember { mutableStateOf(initial.liveModel) }
     var textModel by remember { mutableStateOf(initial.textModel) }
+    var persona by remember { mutableStateOf(initial.persona) }
+    var profile by remember { mutableStateOf(initial.profile) }
+    var carAudio by remember { mutableStateOf(initial.carAudio) }
+    var autoReady by remember { mutableStateOf(initial.autoReady) }
+    var pauseMs by remember { mutableStateOf(initial.pauseMs) }
 
     Scaffold(
         topBar = {
@@ -97,6 +109,12 @@ fun SettingsScreen(
                                 speakingSpeed = speakingSpeed,
                                 liveModel = liveModel.trim().ifEmpty { AppSettings.DEFAULT_LIVE_MODEL },
                                 textModel = textModel.trim().ifEmpty { AppSettings.DEFAULT_TEXT_MODEL },
+                                persona = persona,
+                                profile = profile.trim().ifEmpty { AppSettings.DEFAULT_PROFILE },
+                                carAudio = carAudio,
+                                autoReady = autoReady,
+                                patientPauses = true,
+                                pauseMs = pauseMs,
                             ),
                         )
                     },
@@ -145,6 +163,58 @@ fun SettingsScreen(
                     supportingText = { Text("Stored encrypted on this device.") },
                 )
             }
+            Section("Характер репетитора") {
+                AppSettings.PERSONAS.forEach { (key, value) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = persona == key, onClick = { persona = key }, enabled = !saving)
+                        Text(value.first, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Text(
+                    "Можно сменить и голосом прямо в разговоре: «be more strict», «be funnier».",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Section("В машине") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = autoReady, onCheckedChange = { autoReady = it }, enabled = !saving)
+                    Text("  Спрашивать «Ready?» при подключении к машине", style = MaterialTheme.typography.bodyLarge)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_MEDIA, onClick = { carAudio = AppSettings.CAR_AUDIO_MEDIA }, enabled = !saving)
+                    Text("Звук как музыка: голос чище, микрофон телефона, говорим по очереди", style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_CALL, onClick = { carAudio = AppSettings.CAR_AUDIO_CALL }, enabled = !saving)
+                    Text("Звук как звонок: микрофон машины, можно перебивать, голос как по телефону", style = MaterialTheme.typography.bodyMedium)
+                }
+                Text(
+                    "Сколько ждать, пока я думаю над фразой: ${"%.1f".format(pauseMs / 1000f)} с",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Slider(
+                    value = pauseMs.toFloat(),
+                    onValueChange = { pauseMs = AppSettings.pauseWithin(it.toInt()) },
+                    valueRange = AppSettings.MIN_PAUSE_MS.toFloat()..AppSettings.MAX_PAUSE_MS.toFloat(),
+                    steps = (AppSettings.MAX_PAUSE_MS - AppSettings.MIN_PAUSE_MS) / 500 - 1,
+                    enabled = !saving,
+                )
+                Text(
+                    "Меньше — отвечает быстрее, но может перебить. Больше — даёт додумать. Можно менять и голосом: «жди дольше», «отвечай быстрее».",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Section("О себе (репетитор учитывает это в темах)") {
+                OutlinedTextField(
+                    value = profile,
+                    onValueChange = { profile = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !saving,
+                    minLines = 2,
+                    supportingText = { Text("Отправляется в Gemini вместе с разговором. Без фамилии и без данных пациентов.") },
+                )
+            }
             Section("English level") {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     AppSettings.LEVELS.forEachIndexed { index, option ->
@@ -171,6 +241,30 @@ fun SettingsScreen(
             }
             Section("Tutor voice") {
                 VoicePicker(selected = voice, onSelect = { voice = it }, enabled = !saving)
+                // Образец голоса: одна фраза через Gemini, чтобы выбрать на слух.
+                val preview = remember { VoicePreview() }
+                var previewing by remember { mutableStateOf(false) }
+                var previewError by remember { mutableStateOf<String?>(null) }
+                DisposableEffect(Unit) { onDispose { preview.stop() } }
+                OutlinedButton(
+                    onClick = {
+                        previewing = true
+                        previewError = null
+                        preview.play(
+                            apiKey.trim(), liveModel.trim().ifEmpty { AppSettings.DEFAULT_LIVE_MODEL }, voice, speakingSpeed,
+                        ) { error ->
+                            previewing = false
+                            previewError = error?.let { plainError(it) }
+                        }
+                    },
+                    enabled = !saving && !previewing && apiKey.isNotBlank(),
+                ) { Text(if (previewing) "Говорит…" else "Послушать этот голос") }
+                previewError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                Text(
+                    "Выбери голос в списке и нажми «Послушать». Нужен интернет и VPN. Чтобы голос остался, нажми Save.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Section("Tutor speaking speed") {
                 Text(String.format(Locale.US, "%.2f×", speakingSpeed), style = MaterialTheme.typography.bodyLarge)
@@ -234,7 +328,7 @@ private fun VoicePicker(selected: String, onSelect: (String) -> Unit, enabled: B
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             AppSettings.VOICES.forEach { name ->
                 DropdownMenuItem(
-                    text = { Text(name) },
+                    text = { Text(AppSettings.VOICE_STYLES[name]?.let { "$name — $it" } ?: name) },
                     onClick = {
                         onSelect(name)
                         expanded = false

@@ -15,12 +15,13 @@ import android.media.PlaybackParams
 import android.os.SystemClock
 import java.util.concurrent.LinkedBlockingQueue
 
-class AudioPlayer(private val speed: Float) {
+/** With [media] the voice plays as media (in the car: clear sound through Android Auto), otherwise as a call. */
+class AudioPlayer(private val speed: Float, media: Boolean = false) {
 
     private val track = AudioTrack.Builder()
         .setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .setUsage(if (media) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_VOICE_COMMUNICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build(),
         )
@@ -82,6 +83,9 @@ class AudioPlayer(private val speed: Float) {
     }
 
     fun isSpeaking(): Boolean = SystemClock.elapsedRealtime() < playbackEndsAt
+
+    /** The voice is playing, or stopped less than [tailMs] ago and may still sound in the room. */
+    fun audibleWithin(tailMs: Long): Boolean = SystemClock.elapsedRealtime() < playbackEndsAt + tailMs
 
     @Synchronized
     fun release() {

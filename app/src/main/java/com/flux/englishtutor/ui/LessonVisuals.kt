@@ -15,6 +15,12 @@ import androidx.compose.material.icons.automirrored.rounded.AssignmentReturn
 import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.Architecture
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Biotech
+import androidx.compose.material.icons.rounded.MedicalServices
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.TipsAndUpdates
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.CarRepair
 import androidx.compose.material.icons.rounded.Directions
@@ -80,6 +86,12 @@ internal val LESSON_ICONS: Map<String, ImageVector> = mapOf(
     "architecture" to Icons.Rounded.Architecture,
     "payments" to Icons.Rounded.Payments,
     "rate_review" to Icons.Rounded.RateReview,
+    "tips_and_updates" to Icons.Rounded.TipsAndUpdates,
+    "translate" to Icons.Rounded.Translate,
+    "auto_stories" to Icons.Rounded.AutoStories,
+    "quiz" to Icons.Rounded.Quiz,
+    "medical_services" to Icons.Rounded.MedicalServices,
+    "biotech" to Icons.Rounded.Biotech,
 )
 
 /** A category's tile colors: container and content, for the light and for the dark theme. */
@@ -91,6 +103,8 @@ internal val CATEGORY_TINTS: Map<String, CategoryTint> = mapOf(
     "travel" to CategoryTint(Color(0xFFD6E6F7), Color(0xFF1F5A8A), Color(0xFF1A4166), Color(0xFFA9CDF0)),
     "services" to CategoryTint(Color(0xFFF6E6C8), Color(0xFF7A5410), Color(0xFF5A3F0C), Color(0xFFEBC98A)),
     "work" to CategoryTint(Color(0xFFE4E0F5), Color(0xFF4A3F8C), Color(0xFF362E66), Color(0xFFC9C1F2)),
+    "medical" to CategoryTint(Color(0xFFD3EEF0), Color(0xFF12616B), Color(0xFF0F4850), Color(0xFF9FD8DE)),
+    "drills" to CategoryTint(Color(0xFFF7DCEB), Color(0xFF8A2A5E), Color(0xFF662046), Color(0xFFF0AED0)),
     "discussion" to CategoryTint(Color(0xFFF8DDD4), Color(0xFF8C3B24), Color(0xFF6B2C1A), Color(0xFFF2B9A6)),
 )
 

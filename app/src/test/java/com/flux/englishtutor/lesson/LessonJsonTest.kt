@@ -27,7 +27,7 @@ class LessonJsonTest {
     fun catalogAsset_hasValidLessonsWithLevels() {
         // Unit tests run with the module directory (app/) as working directory.
         val catalog = LessonJson.decodeCatalog(File("src/main/assets/lessons.json").readText())
-        assertEquals(28, catalog.size)
+        assertEquals(47, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         val existing = listOf("free-talk", "job-interview", "client-call", "project-presentation", "campsite", "hotel", "restaurant", "shopping", "doctor", "airport")
         assertTrue(catalog.map { it.id }.containsAll(existing))

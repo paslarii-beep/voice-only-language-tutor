@@ -1,6 +1,8 @@
 package com.flux.englishtutor.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -30,6 +32,12 @@ class SettingsRepository(context: Context) {
             liveModel = prefs[LIVE_MODEL] ?: AppSettings.DEFAULT_LIVE_MODEL,
             textModel = prefs[TEXT_MODEL] ?: AppSettings.DEFAULT_TEXT_MODEL,
             speakingSpeed = prefs[SPEAKING_SPEED] ?: AppSettings.DEFAULT_SPEAKING_SPEED,
+            persona = prefs[PERSONA] ?: AppSettings.DEFAULT_PERSONA,
+            profile = prefs[PROFILE] ?: AppSettings.DEFAULT_PROFILE,
+            carAudio = prefs[CAR_AUDIO] ?: AppSettings.CAR_AUDIO_MEDIA,
+            autoReady = prefs[AUTO_READY] ?: true,
+            patientPauses = prefs[PATIENT_PAUSES] ?: true,
+            pauseMs = AppSettings.pauseWithin(prefs[PAUSE_MS] ?: AppSettings.DEFAULT_PAUSE_MS),
         )
     }
 
@@ -46,6 +54,12 @@ class SettingsRepository(context: Context) {
             prefs[LIVE_MODEL] = settings.liveModel
             prefs[TEXT_MODEL] = settings.textModel
             prefs[SPEAKING_SPEED] = settings.speakingSpeed
+            prefs[PERSONA] = settings.persona
+            prefs[PROFILE] = settings.profile
+            prefs[CAR_AUDIO] = settings.carAudio
+            prefs[AUTO_READY] = settings.autoReady
+            prefs[PATIENT_PAUSES] = settings.patientPauses
+            prefs[PAUSE_MS] = settings.pauseMs
         }
     }
 
@@ -57,5 +71,11 @@ class SettingsRepository(context: Context) {
         val LIVE_MODEL = stringPreferencesKey("live_model")
         val TEXT_MODEL = stringPreferencesKey("text_model")
         val SPEAKING_SPEED = floatPreferencesKey("speaking_speed")
+        val PERSONA = stringPreferencesKey("persona")
+        val PROFILE = stringPreferencesKey("profile")
+        val CAR_AUDIO = stringPreferencesKey("car_audio")
+        val AUTO_READY = booleanPreferencesKey("auto_ready")
+        val PATIENT_PAUSES = booleanPreferencesKey("patient_pauses_2")
+        val PAUSE_MS = intPreferencesKey("pause_ms")
     }
 }

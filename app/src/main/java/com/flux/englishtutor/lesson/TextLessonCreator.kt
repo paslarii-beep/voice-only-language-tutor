@@ -43,6 +43,7 @@ class TextLessonCreator(
                 custom = true,
                 instruction = topic.instruction,
                 instructionLevel = settings.level,
+                instructionVersion = PREPARATION_VERSION,
             )
             save(lesson)
             currentCoroutineContext().ensureActive()

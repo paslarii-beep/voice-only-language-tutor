@@ -1,7 +1,9 @@
 package com.flux.englishtutor
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -10,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +26,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.flux.englishtutor.usage.UsageStore
+import com.flux.englishtutor.usage.usageLine
 import com.flux.englishtutor.conversation.ConversationViewModel
+import com.flux.englishtutor.conversation.SessionStatus
+import com.flux.englishtutor.lesson.DocStore
 import com.flux.englishtutor.lesson.LessonListing
 import com.flux.englishtutor.lesson.LessonStore
 import com.flux.englishtutor.lesson.TextLessonCreator
@@ -39,6 +46,10 @@ import com.flux.englishtutor.review.SessionReviewStore
 import com.flux.englishtutor.settings.SettingsViewModel
 import com.flux.englishtutor.ui.ConversationScreen
 import com.flux.englishtutor.ui.HomeScreen
+import com.flux.englishtutor.ui.ImportRequest
+import com.flux.englishtutor.ui.ImportScreen
+import com.flux.englishtutor.ui.SetupScreen
+import com.flux.englishtutor.ui.WordsScreen
 import com.flux.englishtutor.ui.LevelHistoryScreen
 import com.flux.englishtutor.ui.MistakesScreen
 import com.flux.englishtutor.ui.SavedReviewsScreen
@@ -46,24 +57,70 @@ import com.flux.englishtutor.ui.SettingsScreen
 import com.flux.englishtutor.ui.TextLessonScreen
 import com.flux.englishtutor.ui.theme.EnglishTutorTheme
 import java.io.IOException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+/** A session that went idle for this long has ended, not just switched to another lesson. */
+private const val SESSION_GONE_MS = 600L
+
 class MainActivity : ComponentActivity() {
+    /** A file or text handed over by "Share" or "Open with", until the import screen takes it. */
+    private val incoming = mutableStateOf<ImportRequest?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) accept(intent)
         setContent {
             EnglishTutorTheme {
-                EnglishTutorApp()
+                EnglishTutorApp(incoming = incoming.value, onIncomingTaken = { incoming.value = null })
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        accept(intent)
+    }
+
+    /**
+     * WHAT: Takes a shared file or text, or wakes the screen for a session started in the car.
+     * HOW: A session that began in the background may get a silent microphone; a visible app gets
+     * a working one, so the service opens this activity over the lock screen for that case.
+     */
+    private fun accept(intent: Intent?) {
+        intent ?: return
+        if (intent.getBooleanExtra(EXTRA_WAKE, false)) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                @Suppress("DEPRECATION")
+                val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+                if (stream != null) incoming.value = ImportRequest(uri = stream)
+                else if (!text.isNullOrBlank()) incoming.value = ImportRequest(text = text, title = intent.getStringExtra(Intent.EXTRA_SUBJECT))
+            }
+            Intent.ACTION_VIEW -> intent.data?.let { incoming.value = ImportRequest(uri = it) }
+        }
+    }
+
+    companion object {
+        const val EXTRA_WAKE = "wake"
+    }
 }
 
-private enum class Screen { Home, Settings, Conversation, LevelHistory, TextLesson, SavedReviews, Mistakes }
+private enum class Screen { Home, Settings, Conversation, LevelHistory, TextLesson, SavedReviews, Mistakes, Import, Words, Setup }
 
 @Composable
-private fun EnglishTutorApp(viewModel: SettingsViewModel = viewModel()) {
+private fun EnglishTutorApp(
+    incoming: ImportRequest? = null,
+    onIncomingTaken: () -> Unit = {},
+    viewModel: SettingsViewModel = viewModel(),
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
@@ -91,6 +148,36 @@ private fun EnglishTutorApp(viewModel: SettingsViewModel = viewModel()) {
         micDenied = !granted
         if (granted) screen = Screen.Conversation
     }
+    // A file to import: handed over by another app, or picked with "Добавить текст".
+    var importRequest by remember { mutableStateOf<ImportRequest?>(null) }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            importRequest = ImportRequest(uri = uri)
+            screen = Screen.Import
+        }
+    }
+    LaunchedEffect(incoming) {
+        if (incoming != null) {
+            importRequest = incoming
+            onIncomingTaken()
+            screen = Screen.Import
+        }
+    }
+    // A session started in the car (or still running in the background) is shown instead of Home;
+    // when such a session ends by itself, the conversation screen gives way to Home again.
+    val engine = remember { (context.applicationContext as TutorApp).engine }
+    val initialStatus = remember { engine.state.value.status }
+    val sessionStatus by remember { engine.state.map { it.status }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(initialStatus)
+    LaunchedEffect(sessionStatus, screen) {
+        if (sessionStatus != SessionStatus.Idle) {
+            if (screen == Screen.Home) screen = Screen.Conversation
+        } else if (screen == Screen.Conversation) {
+            // On entering, the screen starts its session within this time; idle after it means "over".
+            delay(SESSION_GONE_MS)
+            if (engine.state.value.status == SessionStatus.Idle) screen = Screen.Home
+        }
+    }
     // Draw nothing until DataStore has emitted, so screens never show placeholder values.
     val current = settings ?: return
     fun openSession(id: String?, check: Boolean, mistakes: List<SavedMistake> = emptyList()) {
@@ -115,7 +202,12 @@ private fun EnglishTutorApp(viewModel: SettingsViewModel = viewModel()) {
                     lessonLoadError = "Could not load lessons: ${e.message ?: e.javaClass.simpleName}. Try again."
                 }
             }
+            // Расход дневного лимита: перечитывается при каждом возврате на главный экран.
+            val usageText by produceState<String?>(null, lessonsVersion) {
+                value = runCatching { usageLine(UsageStore(context).today()) }.getOrNull()
+            }
             HomeScreen(
+                usageLine = usageText,
                 settings = current,
                 lessons = listing?.lessons,
                 micPermissionDenied = micDenied,
@@ -141,6 +233,7 @@ private fun EnglishTutorApp(viewModel: SettingsViewModel = viewModel()) {
                         lessonActionError = null
                         try {
                             lessonStore.delete(lesson.id)
+                            DocStore(context).delete(lesson.id)
                             lessonsVersion++
                         } catch (e: IOException) {
                             lessonActionError = "Could not delete the lesson: ${e.message ?: e.javaClass.simpleName}. Try Delete again from lesson options."
@@ -157,8 +250,41 @@ private fun EnglishTutorApp(viewModel: SettingsViewModel = viewModel()) {
                     viewModel.clearSaveError()
                     screen = Screen.Settings
                 },
+                onAddText = { pickFile.launch("*/*") },
+                onOpenWords = { screen = Screen.Words },
+                onOpenSetup = { screen = Screen.Setup },
+                onOpenAllReviews = { reviewLessonId = SessionReviewStore.ALL_LESSONS; screen = Screen.SavedReviews },
             )
         }
+        Screen.Import -> {
+            val request = importRequest
+            if (request == null) {
+                screen = Screen.Home
+            } else {
+                ImportScreen(
+                    request = request,
+                    settings = current,
+                    onOpenLesson = { id ->
+                        importRequest = null
+                        screen = Screen.Home
+                        openSession(id, false)
+                    },
+                    onBack = {
+                        importRequest = null
+                        screen = Screen.Home
+                    },
+                )
+            }
+        }
+        Screen.Words -> WordsScreen(onBack = { screen = Screen.Home })
+        Screen.Setup -> SetupScreen(
+            settings = current,
+            onOpenSettings = {
+                viewModel.clearSaveError()
+                screen = Screen.Settings
+            },
+            onBack = { screen = Screen.Home },
+        )
         Screen.TextLesson -> {
             val creator = remember {
                 val preparer = TopicPreparer()

@@ -9,7 +9,6 @@
  */
 package com.flux.englishtutor.ui
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -68,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -83,8 +83,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.flux.englishtutor.conversation.ConversationUiState
 import com.flux.englishtutor.conversation.ConversationViewModel
@@ -111,13 +109,16 @@ fun ConversationScreen(
     mistakes: List<SavedMistake>? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.start(settings, lessonId, levelCheck, mistakes) }
-
-    // Sessions run only in the foreground; a configuration change keeps the session.
-    val activity = LocalActivity.current
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) onLeave()
+    // Once per visit: a screen restored after the session ended by itself must not open a new one.
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!started) {
+            started = true
+            viewModel.start(settings, lessonId, levelCheck, mistakes)
+        }
     }
+
+    // The session is hosted by TutorService, so it goes on with the screen off or the app in the background.
     val view = LocalView.current
     DisposableEffect(view) {
         view.keepScreenOn = true

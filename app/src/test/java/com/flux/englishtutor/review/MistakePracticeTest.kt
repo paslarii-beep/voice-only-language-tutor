@@ -67,7 +67,7 @@ class MistakePracticeTest {
             "Say the correct form", "one to three sentences", "two tries", "the original mistake is not a try",
             "first repetition is wrong", "second repetition is also wrong", "one new example",
             "do not correct anything else", "Do not assess pronunciation", "briefly conclude",
-            "press End", "ends the session manually", "rephrase more simply in English", "Never switch the conversation")) {
+            "end_session", "rephrase more simply in English", "Never switch the conversation")) {
             assertTrue("Missing contract: $contract", text.contains(contract))
         }
     }

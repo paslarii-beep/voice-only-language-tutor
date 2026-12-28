@@ -47,7 +47,7 @@ class LevelCheckStore internal constructor(private val dir: File) {
         dir.mkdirs()
         val tmp = File(dir, "${record.time}.json.tmp")
         tmp.writeText(LevelCheckJson.encode(record))
-        if (!tmp.renameTo(File(dir, "${record.time}.json"))) throw IOException("Could not save the level check.")
+        if (!com.flux.englishtutor.lesson.replaceFile(tmp, File(dir, "${record.time}.json"))) throw IOException("Could not save the level check.")
     }
 
     private fun readRecord(file: File): LevelCheckRecord = try {

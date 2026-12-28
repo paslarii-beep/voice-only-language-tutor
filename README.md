@@ -1,84 +1,85 @@
-# EnglishTutor
+# Voice-Only Language Tutor
 
-A personal Android app for practising spoken English with a real-time voice tutor.
+**Learn a language by ear and by mouth. No screen.** You talk, it talks back like a person: asks about your day, follows what you say, quietly fixes your mistakes, helps when you forget a word, and remembers what to bring back next time. Everything happens by voice: you train to understand speech and to answer in speech. It works in the car, on a walk, in headphones at home.
 
-The tutor talks with you, teaches each important mistake (correct form, short explanation, repetition, then a check question), rephrases unnatural word order or phrasing for you to repeat, and then keeps the conversation going. It's built around lessons — topics and role-plays you can resume at any time.
+*Русское описание: [README.ru.md](README.ru.md)*
 
-> Status: in development (version 0.10.0). A personal learning project, not a published store app.
+> **Status: early and honest.** Built in a few evenings for one learner (a Russian-speaking doctor learning English on a 40-minute commute). It works on the author's phone. Android Auto support is written but **not yet verified in a real car**. Only English as the target language is tuned so far; the design is not tied to English, and other languages are the plan. Expect rough edges, and please tell us about them.
 
-## Screenshots
+> **Made with AI.** The author is a doctor, not a programmer. The idea, the requirements and the testing by ear are his; the code and the tutor's instructions were written by an AI assistant. Some things here may look odd to an experienced developer. Please be kind, and please say what you would do differently: making it more convenient is exactly what we need help with.
 
-<div align="center">
-  <img src="docs/screenshots/home-lessons.jpg" alt="EnglishTutor Home screen with the lesson catalog, level check actions and a New lesson button" width="300">
-  <img src="docs/screenshots/settings.jpg" alt="Settings screen with the encrypted Gemini API key field, English level, native language, tutor voice and speaking speed" width="300">
-</div>
+## Why this exists
 
-## Features
+Most language apps teach you to read and to tap. But the hard part of a language is the live one: catching what was said and answering before the moment has passed. That is trained only by talking. And the best time for talking is the time when your eyes and hands are busy anyway: a commute, a walk, the dishes. What was missing was a tutor that:
 
-- **Live voice conversation** with the Gemini Live API over a direct WebSocket connection — microphone capture and playback, adjustable speaking speed, interruption (barge-in), mute, audio focus, session resumption and reconnection, and a live auto-scrolling transcript.
-- **Correction cycle** for important mistakes: correct form, explanation, repetition and a check question. At A1–A2 a misunderstood explanation may be given once in your native language; the conversation itself stays in English.
-- **Lesson catalog** of 28 lessons on Home, filtered by the CEFR level set in Settings (already-opened lessons always stay visible). Each lesson's instruction is prepared once per level and stored locally.
-- **Create your own lessons** — by voice, using the `create_lesson` tool during conversation, or through a text form.
-- **Resume anytime** — per-turn transcripts plus a recap of facts, progress and mistakes, written when a session ends.
-- **Automatic session reviews** — at the end of a session, corrections are extracted with evidence checks (unsupported ones are dropped) and a next practice goal is suggested. Reviews are stored on-device and can be reopened from lesson menus.
-- **My mistakes** — correction pairs worth keeping are saved automatically from reviews, with recurrence tracked across distinct sessions. You can delete pairs independently and drill 1–5 selected pairs in a focused voice practice session.
-- **Level check** — a spoken CEFR placement interview with no corrections during the interview, graded afterwards, with Apply/Keep of the suggested level, a focus lesson for recurring weaknesses, and a local history browser.
-- **Settings** for CEFR level, native language, voice, speaking speed and model IDs. Requests such as creating a lesson or translating a single expression may be made in your native language.
+- works **entirely by voice**, with the phone in a pocket and the screen off;
+- holds a **real conversation** instead of running a questionnaire;
+- lets you **fall back on your native language** for a missing word, then checks that word again later;
+- can be **steered by voice**: change the topic, start a role-play, ask it to be stricter, ask it to wait longer while you think;
+- is **cheap or free** to run.
 
-## How it works
+## What it does
 
-- **Conversation:** Gemini Live API over WebSocket. PCM audio at 16 kHz in / 24 kHz out, played back time-stretched (pitch unchanged) at the speaking speed from Settings. Context compression and session resumption carry a session across connections.
-- **Everything else:** a Gemini text model over REST prepares lesson instructions, writes the progress recaps used to resume a lesson, grades level checks and reviews finished sessions (structured JSON). Leaving a screen cancels pending requests.
-- **Prompt assembly:** a base template plus the lesson's instruction and recap form the system instruction.
-- **Local storage:** a catalog asset plus one JSON file per opened or created lesson; reviews, saved mistakes and level-check history are separate private JSON files on the device.
-- **No backend.** The Gemini API key is entered in Settings and stored encrypted on the device (Android Keystore). Backup and device transfer are disabled because the key is bound to the device.
+- **Talks like a person.** The tutor asks instead of guessing, builds each question on what you already said, comes back to things you mentioned earlier, tells a little about itself, and never asks the same thing twice. Each lesson is prepared with a pool of 30–40 everyday questions real people ask in that situation; the tutor picks from it by context.
+- **Corrects without killing the conversation.** By default mistakes are fixed by a quiet recast inside the reply ("Oh, you *came back* from Milan last week?"). A spoken correction with "can you say it?" is rare and reserved for what matters. Everything else goes into the closing summary.
+- **Native-language rescue.** Say a word in your own language mid-sentence; the tutor gives the English, asks you to say the sentence again, and checks the word later.
+- **Voice commands.** "Let's change the topic", "be stricter", "wait longer, I need time to think", "answer faster", "you are a border officer at Milan airport, ask me questions", "stop" / «хватит».
+- **Four characters:** a funny friend, a strict coach, a playful teaser, a calm and patient one.
+- **Car mode.** Android Auto media app, steering-wheel buttons (play/pause, next question, repeat), "Ready?" when the phone connects to the car, silence while the navigator speaks, automatic end when the phone disconnects.
+- **Thinking pause.** How long the tutor waits before answering is adjustable from 1 to 5 seconds, by slider or by voice.
+- **Memory.** Mistakes and new words from each session are saved and brought back in later sessions. A short spoken summary closes each session; a written one is kept in the app.
+- **47 ready lessons**: everyday life, travel, work, medical English (patient history, explaining a procedure, case presentation, congress small talk), drills (ready phrases for cafe/airport/hotel, quick translation, retelling, pronunciation).
+- **Your own material.** Make a lesson from a topic said aloud, or from a file: PDF, DOCX, EPUB, FB2, RTF, TXT, HTML, PPTX.
+- **Level check.** A ten-minute spoken placement interview (CEFR A1–C2).
+- **Voice sampler.** Thirty voices; listen to each before choosing.
 
-## Privacy notes
+## What you need
 
-- Audio and conversation content are sent to the Google Gemini API to run the tutor.
-- Lessons, reviews, mistakes and history stay in the app's private storage on your device.
-- A local `.env` file with `gemini_api_key` may be used for shell-side API checks only. It is git-ignored and must never be committed.
+- An Android phone (Android 10+).
+- A **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey). At the time of writing the free tier was enough for daily use; check the current limits yourself. Note that on the free tier Google may use your conversations to improve its products: **do not say anything private, and never name real patients or clients.**
+- Gemini is not available in every country. Where it is not, the app says so.
+- No server and no account with us: the app talks to Google directly, and the key is stored encrypted on your phone.
 
-## Tech stack
+## Build and install
 
-- Kotlin (JVM toolchain 17), Jetpack Compose with Material 3
-- OkHttp (WebSocket client), kotlinx.serialization
-- DataStore Preferences, AndroidX Lifecycle and Coroutines
-- Minimum SDK 29 (Android 10), target/compile SDK 37
-
-## Build
-
-Prerequisites: JDK 17, Android SDK, and a Gemini API key (entered in the app's Settings after installing).
+Prerequisites: JDK 17 and the Android SDK.
 
 ```bash
-export JAVA_HOME="/path/to/jdk"
+export JAVA_HOME="/path/to/jdk17"
 export ANDROID_HOME="/path/to/android-sdk"
-
-./gradlew test
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
+On Windows, `build.ps1` and `install.ps1` do the same (edit the paths at the top). Then open the app, paste your Gemini key in Settings, and go through "Подготовка к машине" (car setup) on the home screen.
 
-Replace the paths above with your local JDK and Android SDK installations.
+## Try the tutor without a phone
 
-## Project structure
+`tools/talk.mjs` runs a text conversation against the same Gemini Live model with the same prompts; a second model plays the learner. It is how the conversation style was tuned.
 
-- `app/src/main/java/com/flux.englishtutor/`
-  - `settings/` — settings and the encrypted API key
-  - `live/` — Live API wire format and WebSocket client
-  - `audio/` — microphone capture and playback
-  - `conversation/` — session view model (states, audio focus, routing)
-  - `lesson/` — lesson model, catalog and local store
-  - `levelcheck/` — level-check history records and their store
-  - `review/` — session evidence/feedback, saved mistakes and selected practice
-  - `prompt/` — prompt templates and text-model preparation
-  - `ui/` — screens and theme
-- `app/src/main/assets/` — prompt templates and the lesson catalog
-- `specs/` — the written specification (implemented requirements marked `[X]`)
+```bash
+GEMINI_API_KEY=... node tools/talk.mjs "Talking with a friend about my last trip abroad" 12
+```
 
-## License
+## Where to change things
 
-Released under the MIT License — see [LICENSE](LICENSE).
+- How the tutor behaves: `app/src/main/assets/prompts/tutor_base.md` (plain English, no code).
+- How lessons are prepared: `app/src/main/assets/prompts/topic_preparation.md`.
+- The lesson catalog: `app/src/main/assets/lessons.json`.
+- Session logic, car mode, audio: `app/src/main/java/com/flux/englishtutor/`.
 
-The bundled Plus Jakarta Sans font is used under the SIL Open Font License; see `app/src/main/assets/licenses/plus_jakarta_sans_OFL.txt`.
+## Help wanted
+
+Opinions are as welcome as code: this is one person's taste so far, and it needs other people's. Open an issue if you:
+
+- would change the interface (it is plain on purpose, but it can be better);
+- tried it in a real car (which car, which phone, what worked);
+- want another target or native language;
+- think the tutor talks unnaturally somewhere: paste the exchange;
+- have an idea for a lesson or an exercise.
+
+## Credits and licence
+
+This project is built on **[EnglishTutor](https://github.com/mariusg0000/EnglishTutor)** by Marius Gheorghiu (MIT), which provided the live conversation engine, the correction and review pipeline, the level check and the first 28 lessons. Its original description is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+
+MIT licence, see [LICENSE](LICENSE).
