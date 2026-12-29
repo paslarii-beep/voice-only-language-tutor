@@ -37,12 +37,40 @@ Most language apps teach you to read and to tap. But the hard part of a language
 
 - An Android phone (Android 10+).
 - A **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey). At the time of writing the free tier was enough for daily use; check the current limits yourself. Note that on the free tier Google may use your conversations to improve its products: **do not say anything private, and never name real patients or clients.**
-- Gemini is not available in every country. Where it is not, the app says so.
+- Gemini is not available in every country; a VPN may be needed if it is not available in yours. The app tells you when Google refuses the request.
 - No server and no account with us: the app talks to Google directly, and the key is stored encrypted on your phone.
 
-## Build and install
+## Install without a computer
 
-Prerequisites: JDK 17 and the Android SDK.
+You do not need to be a programmer. You need an Android phone (Android 10 or newer) and about ten minutes.
+
+1. **Download the app.** On the phone, open the [latest release](https://github.com/paslarii-beep/voice-only-language-tutor/releases/latest) and tap the file that ends in `.apk`.
+2. **Install it.** Open the downloaded file. Android will say that the app is not from the store and ask you to allow installing from your browser or file manager. That is expected: the app is not in Google Play. Allow it, then tap Install. If you want to be sure the file is the real one, its SHA-256 checksum is written in the release notes.
+3. **Get a Gemini key.** The tutor's brain is Google Gemini, and it needs your own key. Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in with a Google account, tap "Create API key" and copy it. At the time of writing this was free.
+4. **Paste the key.** Open Voice Tutor, tap the gear at the top right, paste the key and tap Save.
+5. **Talk.** Tap ▶ next to "Free Talk" and allow the microphone. For the first time, "Check my level" is a good start: ten minutes of talking, and the tutor adjusts to you.
+
+Good to know:
+
+- A VPN may be needed if Gemini is not available in your country.
+- The interface is still a mix of English and Russian, and the help in your own language has been tried only with Russian speakers. An English interface and other languages are next.
+- On the free Gemini tier Google may use your conversations to improve its products. Do not say anything private.
+- To update, install the newer file over the old one; your lessons, mistakes and words stay.
+
+### In the car (Android Auto)
+
+Apps that are not from Google Play are hidden on the car screen by default. To see Voice Tutor there, turn on Android Auto's developer option once:
+
+1. On the phone open Android Auto's settings (Settings → Apps → Android Auto → Additional settings in the app).
+2. Scroll to the bottom and tap "Version", then tap "Version and permission info" ten times and confirm "Allow development settings?".
+3. Open the three-dot menu → "Developer settings" and turn on the option that allows apps from unknown sources.
+4. In the app, open "Подготовка к машине" (car setup) and go through the list.
+
+This is the documented way to run a media app that is not from the store ([Android for Cars: testing](https://developer.android.com/training/cars/testing)). Car mode has not been verified in a real car yet: if you try it, please tell us what happened.
+
+## Build from source
+
+For developers. Prerequisites: JDK 17 and the Android SDK.
 
 ```bash
 export JAVA_HOME="/path/to/jdk17"
@@ -51,7 +79,7 @@ export ANDROID_HOME="/path/to/android-sdk"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On Windows, `build.ps1` and `install.ps1` do the same (edit the paths at the top). Then open the app, paste your Gemini key in Settings, and go through "Подготовка к машине" (car setup) on the home screen.
+On Windows, `build.ps1` and `install.ps1` do the same (edit the paths at the top). A build made this way is signed with the Android debug key, so it cannot be installed over a file from Releases; uninstall one before installing the other.
 
 ## Try the tutor without a phone
 
