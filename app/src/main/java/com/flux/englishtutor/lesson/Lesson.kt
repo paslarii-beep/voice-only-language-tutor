@@ -28,7 +28,7 @@ import kotlinx.serialization.json.put
  * voice have none.
  */
 /** Растёт, когда меняются правила подготовки сценариев (prompts/topic_preparation.md). */
-const val PREPARATION_VERSION = 2
+const val PREPARATION_VERSION = 3
 
 data class Lesson(
     val id: String,

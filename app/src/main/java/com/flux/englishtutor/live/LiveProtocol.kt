@@ -137,6 +137,7 @@ object LiveProtocol {
         extraTools: List<String> = emptyList(),
         patientPauses: Boolean = false,
         pauseMs: Int = 1500,
+        noiseGuard: Boolean = false,
         languageHints: List<String> = emptyList(),
     ): String =
         buildJsonObject {
@@ -210,12 +211,16 @@ object LiveProtocol {
                         }
                     }
                 }
-                if (patientPauses) {
-                    // A language learner pauses to think: wait longer before taking the turn.
+                if (patientPauses || noiseGuard) {
                     putJsonObject("realtimeInputConfig") {
                         putJsonObject("automaticActivityDetection") {
-                            put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW")
-                            put("silenceDurationMs", pauseMs)
+                            if (patientPauses) {
+                                // A language learner pauses to think: wait longer before taking the turn.
+                                put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW")
+                                put("silenceDurationMs", pauseMs)
+                            }
+                            // Шум машины или комнаты не должен считаться началом реплики ученика.
+                            if (noiseGuard) put("startOfSpeechSensitivity", "START_SENSITIVITY_LOW")
                         }
                     }
                 }

@@ -117,7 +117,7 @@ function setupMessage(systemInstruction) {
           tool('set_corrections', 'Changes how often you correct the learner aloud. Call it when the learner asks you to correct them more, to correct every mistake, or to correct them less.', ['change', 'One of: more, less.']),
         ],
       }],
-      realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: PAUSE_MS } },
+      realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: PAUSE_MS, startOfSpeechSensitivity: 'START_SENSITIVITY_LOW' } },
       inputAudioTranscription: HINTS ? { languageCodes: ['en-US', 'ru-RU'] } : {},
       outputAudioTranscription: {},
       contextWindowCompression: { slidingWindow: {} },
@@ -132,6 +132,7 @@ function openLive(systemInstruction) {
     const ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`)
     ws.binaryType = 'arraybuffer'
     let waiting = null
+    let lastLearner = ''
     let spoken = ''
     let calls = []
     let ready = false
@@ -148,6 +149,7 @@ function openLive(systemInstruction) {
         ready = true
         resolve({
           say(text) {
+            lastLearner = text
             spoken = ''
             calls = []
             return new Promise((res, rej) => {
@@ -162,6 +164,13 @@ function openLive(systemInstruction) {
       if (msg.toolCall) {
         for (const call of msg.toolCall.functionCalls || []) {
           calls.push(`${call.name}(${JSON.stringify(call.args || {})})`)
+          const said = lastLearner.toLowerCase()
+          const asked = /\b(stop|enough|finish|bye|goodbye)\b|хватит|стоп|законч/.test(said)
+          if (call.name === 'end_session' && !asked) {
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: call.id, name: call.name, response: { result: 'error: the learner did not ask to stop, so the session goes on. Do not sum up and do not say goodbye. Say in one short line that this part is done, then go straight on: a new round with new situations of the same kind, or the same ones made harder, or free talk on the same topic.' } }] } }))
+            calls[calls.length - 1] += ' → ОТКАЗАНО'
+            continue
+          }
           const result = call.name === 'set_pause'
             ? 'ok. You now wait 3.0 seconds of silence before answering. Tell the learner this in one short line and continue.'
             : call.name === 'set_translation'

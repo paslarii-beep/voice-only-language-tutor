@@ -17,13 +17,14 @@ class CarBluetoothReceiver : BroadcastReceiver() {
         if (intent.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
         @Suppress("DEPRECATION")
         val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
-        // Without the "nearby devices" permission the class is unknown: then Android Auto decides alone.
+        // Без разрешения «Устройства поблизости» класс устройства неизвестен: это могут быть наушники
+        // или часы, поэтому приложение не будится и «экран машины» не ждёт.
         val deviceClass = try {
             device?.bluetoothClass?.deviceClass
         } catch (e: SecurityException) {
             null
         }
-        if (deviceClass != null && deviceClass !in CAR_CLASSES) return
+        if (deviceClass == null || deviceClass !in CAR_CLASSES) return
         TutorService.carConnected(context)
     }
 

@@ -110,7 +110,12 @@ class TutorService : MediaBrowserServiceCompat() {
         promote()
         when (intent?.action) {
             ACTION_CAR -> onCarConnected()
-            ACTION_STOP -> engine.finish()
+            ACTION_STOP -> {
+                // «Закончить» прекращает и ожидание экрана машины, а не только идущий разговор.
+                carWait?.cancel()
+                carWait = null
+                engine.finish()
+            }
             Intent.ACTION_MEDIA_BUTTON -> MediaButtonReceiver.handleIntent(session, intent)
         }
         settle()
@@ -357,7 +362,7 @@ class TutorService : MediaBrowserServiceCompat() {
      * only when the setting allows it and nothing is running.
      */
     private fun onCarConnected() {
-        if (carWait?.isActive == true || !resting()) return
+        if (carWait?.isActive == true || !resting() || (!CarState.connected && CarState.justLeft())) return
         carWait = scope.launch {
             try {
                 val settings = settingsRepository.settings.first()
@@ -499,7 +504,7 @@ class TutorService : MediaBrowserServiceCompat() {
         private const val LESSON_PREFIX = "lesson:"
         private const val KEY_LAST_READY = "last_ready"
         private const val READY_COOLDOWN_MS = 20 * 60 * 1000L
-        private const val CAR_WAIT_MS = 90_000L
+        private const val CAR_WAIT_MS = 40_000L
         private const val CAR_POLL_MS = 2_000L
         private const val CAR_SETTLE_MS = 8_000L
         private const val FRONT_DELAY_MS = 1_500L

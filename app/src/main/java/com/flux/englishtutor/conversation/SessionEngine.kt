@@ -179,6 +179,16 @@ enum class AudioRoute(val label: String) {
 /** The car connection as last reported by Android Auto; set by the app, read when a session starts. */
 object CarState {
     @Volatile var connected = false
+        set(value) {
+            if (field && !value) disconnectedAt = SystemClock.elapsedRealtime()
+            field = value
+        }
+
+    /** Когда экран машины отключился (elapsedRealtime); 0, если в этом запуске приложения не отключался. */
+    @Volatile var disconnectedAt = 0L
+
+    /** Только что вышли из машины: её Bluetooth ещё может переподключаться, «Ready?» спрашивать незачем. */
+    fun justLeft(): Boolean = disconnectedAt != 0L && SystemClock.elapsedRealtime() - disconnectedAt < 3 * 60 * 1000L
 }
 
 class SessionEngine(private val app: Application) {
@@ -219,6 +229,8 @@ class SessionEngine(private val app: Application) {
     private var repeatAfterPause = false
     /** Index into [AppSettings.LIVE_MODEL_FALLBACKS] of the next model to try; -1 uses the chosen one. */
     private var modelFallback = -1
+    /** Репетитор уже пытался закончить занятие сам и получил отказ; сбрасывается, когда ученик заговорил. */
+    private var endRefused = false
     /** Подсказки о языках в настройке соединения; выключаются, если сервер их не принял. */
     private var languageHints = true
     private var liveModel = ""
@@ -781,6 +793,7 @@ class SessionEngine(private val app: Application) {
             liveModel, settings.voice, systemInstruction, resumptionHandle,
             createLessonTool = newLessonSession, finishLevelCheckTool = levelCheckSession,
             extraTools = extraTools, patientPauses = settings.patientPauses, pauseMs = settings.pauseMs,
+            noiseGuard = settings.noiseGuard,
             languageHints = if (languageHints) listOfNotNull("en-US", languageCodeOf(settings.nativeLanguage)) else emptyList(),
         )
         connection.connect(settings.apiKey, setup)
@@ -808,6 +821,7 @@ class SessionEngine(private val app: Application) {
             is ServerEvent.InputTranscript -> {
                 lastActivityAt = SystemClock.elapsedRealtime()
                 learnerText.append(event.text)
+                endRefused = false
                 showCurrentTurn()
             }
             is ServerEvent.ToolCall -> onToolCall(event)
@@ -945,7 +959,7 @@ class SessionEngine(private val app: Application) {
 
     private fun onToolCall(call: ServerEvent.ToolCall) {
         when (call.name) {
-            LiveProtocol.END_SESSION -> endByVoice()
+            LiveProtocol.END_SESSION -> endIfAsked(call)
             LiveProtocol.CHANGE_TOPIC -> if (lesson != null) switchSession { current -> begin(current, null, false, auto = auto) }
             LiveProtocol.START_LEVEL_CHECK -> if (newLessonSession) switchSession { current -> begin(current, null, true, auto = auto) }
             LiveProtocol.REVIEW_MISTAKES -> if (newLessonSession) reviewMistakesByVoice(call)
@@ -956,6 +970,33 @@ class SessionEngine(private val app: Application) {
             LiveProtocol.SET_SPEED -> setSpeed(call)
             LiveProtocol.SET_CORRECTIONS -> setCorrections(call)
         }
+    }
+
+    /**
+     * WHAT: Репетитор хочет закончить занятие; заканчиваем, только если об этом просил ученик.
+     * HOW: Модель склонна подводить итог сама, когда материал занятия кончился. В обычном занятии
+     * первый такой вызов без слов «хватит», «stop» и подобных отклоняется, и репетитор получает
+     * указание продолжать. Второй вызов подряд принимается: распознавание речи могло не узнать просьбу.
+     */
+    private fun endIfAsked(call: ServerEvent.ToolCall) {
+        if (lesson == null || endRefused || learnerAskedToStop()) {
+            endByVoice()
+            return
+        }
+        endRefused = true
+        readyClient?.send(
+            LiveProtocol.toolResultMessage(
+                call.callId, call.name,
+                "error: the learner did not ask to stop, so the session goes on. Do not sum up and do not say goodbye. " +
+                    "Say in one short line that this part is done, then go straight on: a new round with new " +
+                    "situations of the same kind, or the same ones made harder, or free talk on the same topic.",
+            ),
+        )
+    }
+
+    private fun learnerAskedToStop(): Boolean {
+        val recent = _state.value.transcript.takeLast(2).joinToString(" ") { it.learner } + " " + learnerText
+        return STOP_WORDS.containsMatchIn(recent)
     }
 
     /** Leaves the running session, keeps what a lesson taught, and opens another session in the same mode. */
@@ -1491,6 +1532,12 @@ class SessionEngine(private val app: Application) {
 
         /** In the car the tutor's last words still sound in the cabin after the phone has sent them. */
         const val HALF_DUPLEX_TAIL_MS = 900L
+        /** Слова, которыми ученик просит закончить (английские и русские). */
+        val STOP_WORDS = Regex(
+            "\\b(stop|enough|finish|that'?s all|good ?bye|bye|see you|have to go|gotta go|got to go|let'?s end|end the (lesson|session))\\b" +
+                "|хватит|стоп|законч|заверш|до свидания|на сегодня|пока\\b",
+            RegexOption.IGNORE_CASE,
+        )
         /** Сколько ждать начала подтверждения после смены паузы голосом. */
         const val PAUSE_CONFIRM_MS = 3_000L
 

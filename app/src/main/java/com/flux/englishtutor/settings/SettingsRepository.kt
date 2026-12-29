@@ -39,6 +39,7 @@ class SettingsRepository(context: Context) {
             patientPauses = prefs[PATIENT_PAUSES] ?: true,
             pauseMs = AppSettings.pauseWithin(prefs[PAUSE_MS] ?: AppSettings.DEFAULT_PAUSE_MS),
             translate = prefs[TRANSLATE] ?: false,
+            noiseGuard = prefs[NOISE_GUARD] ?: true,
             corrections = prefs[CORRECTIONS]?.takeIf { it in AppSettings.CORRECTION_LEVELS } ?: AppSettings.CORRECTIONS_NORMAL,
         )
     }
@@ -64,6 +65,7 @@ class SettingsRepository(context: Context) {
             prefs[PAUSE_MS] = settings.pauseMs
             prefs[TRANSLATE] = settings.translate
             prefs[CORRECTIONS] = settings.corrections
+            prefs[NOISE_GUARD] = settings.noiseGuard
         }
     }
 
@@ -83,5 +85,6 @@ class SettingsRepository(context: Context) {
         val PAUSE_MS = intPreferencesKey("pause_ms")
         val TRANSLATE = booleanPreferencesKey("translate")
         val CORRECTIONS = stringPreferencesKey("corrections")
+        val NOISE_GUARD = booleanPreferencesKey("noise_guard")
     }
 }

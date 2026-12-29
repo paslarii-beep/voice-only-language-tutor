@@ -30,6 +30,8 @@ data class AppSettings(
     val translate: Boolean = false,
     /** Как часто репетитор поправляет вслух: [CORRECTIONS_RARE], [CORRECTIONS_NORMAL] или [CORRECTIONS_OFTEN]. */
     val corrections: String = CORRECTIONS_NORMAL,
+    /** Меньше принимать посторонний шум (машина, люди рядом) за начало реплики ученика. */
+    val noiseGuard: Boolean = true,
 ) {
     val hasApiKey: Boolean get() = apiKey.isNotBlank()
 

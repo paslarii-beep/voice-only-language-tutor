@@ -86,6 +86,7 @@ fun SettingsScreen(
     var pauseMs by remember { mutableStateOf(initial.pauseMs) }
     var translate by remember { mutableStateOf(initial.translate) }
     var corrections by remember { mutableStateOf(initial.corrections) }
+    var noiseGuard by remember { mutableStateOf(initial.noiseGuard) }
 
     Scaffold(
         topBar = {
@@ -119,6 +120,7 @@ fun SettingsScreen(
                                 pauseMs = pauseMs,
                                 translate = translate,
                                 corrections = corrections,
+                                noiseGuard = noiseGuard,
                             ),
                         )
                     },
@@ -192,6 +194,15 @@ fun SettingsScreen(
                     RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_CALL, onClick = { carAudio = AppSettings.CAR_AUDIO_CALL }, enabled = !saving)
                     Text("Звук как звонок: микрофон машины, можно перебивать, голос как по телефону", style = MaterialTheme.typography.bodyMedium)
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = noiseGuard, onCheckedChange = { noiseGuard = it }, enabled = !saving)
+                    Text("  Меньше реагировать на посторонний шум", style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(
+                    "Шум машины и разговоры рядом реже принимаются за ваш ответ. Если репетитор перестал слышать тихую речь, выключите.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text("Как часто поправлять меня вслух", style = MaterialTheme.typography.bodyLarge)
                 listOf(
                     AppSettings.CORRECTIONS_RARE to "Редко: только важное, разговор почти не прерывается",
