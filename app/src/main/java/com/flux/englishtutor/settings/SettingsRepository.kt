@@ -39,6 +39,7 @@ class SettingsRepository(context: Context) {
             patientPauses = prefs[PATIENT_PAUSES] ?: true,
             pauseMs = AppSettings.pauseWithin(prefs[PAUSE_MS] ?: AppSettings.DEFAULT_PAUSE_MS),
             translate = prefs[TRANSLATE] ?: false,
+            corrections = prefs[CORRECTIONS]?.takeIf { it in AppSettings.CORRECTION_LEVELS } ?: AppSettings.CORRECTIONS_NORMAL,
         )
     }
 
@@ -62,6 +63,7 @@ class SettingsRepository(context: Context) {
             prefs[PATIENT_PAUSES] = settings.patientPauses
             prefs[PAUSE_MS] = settings.pauseMs
             prefs[TRANSLATE] = settings.translate
+            prefs[CORRECTIONS] = settings.corrections
         }
     }
 
@@ -80,5 +82,6 @@ class SettingsRepository(context: Context) {
         val PATIENT_PAUSES = booleanPreferencesKey("patient_pauses_2")
         val PAUSE_MS = intPreferencesKey("pause_ms")
         val TRANSLATE = booleanPreferencesKey("translate")
+        val CORRECTIONS = stringPreferencesKey("corrections")
     }
 }

@@ -85,6 +85,7 @@ fun SettingsScreen(
     var autoReady by remember { mutableStateOf(initial.autoReady) }
     var pauseMs by remember { mutableStateOf(initial.pauseMs) }
     var translate by remember { mutableStateOf(initial.translate) }
+    var corrections by remember { mutableStateOf(initial.corrections) }
 
     Scaffold(
         topBar = {
@@ -117,6 +118,7 @@ fun SettingsScreen(
                                 patientPauses = true,
                                 pauseMs = pauseMs,
                                 translate = translate,
+                                corrections = corrections,
                             ),
                         )
                     },
@@ -190,6 +192,22 @@ fun SettingsScreen(
                     RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_CALL, onClick = { carAudio = AppSettings.CAR_AUDIO_CALL }, enabled = !saving)
                     Text("Звук как звонок: микрофон машины, можно перебивать, голос как по телефону", style = MaterialTheme.typography.bodyMedium)
                 }
+                Text("Как часто поправлять меня вслух", style = MaterialTheme.typography.bodyLarge)
+                listOf(
+                    AppSettings.CORRECTIONS_RARE to "Редко: только важное, разговор почти не прерывается",
+                    AppSettings.CORRECTIONS_NORMAL to "Обычно: примерно каждую вторую фразу с ошибкой",
+                    AppSettings.CORRECTIONS_OFTEN to "Часто: каждую фразу с ошибкой, включая мелочи",
+                ).forEach { (key, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = corrections == key, onClick = { corrections = key }, enabled = !saving)
+                        Text(label, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Text(
+                    "Можно голосом: «поправляй меня чаще», «поправляй реже».",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = translate, onCheckedChange = { translate = it }, enabled = !saving)
                     Text("  Повторять каждую фразу репетитора по-русски", style = MaterialTheme.typography.bodyLarge)

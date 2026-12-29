@@ -21,9 +21,9 @@ Most language apps teach you to read and to tap. But the hard part of a language
 ## What it does
 
 - **Talks like a person.** The tutor asks instead of guessing, builds each question on what you already said, comes back to things you mentioned earlier, tells a little about itself, and never asks the same thing twice. Each lesson is prepared with a pool of 30–40 everyday questions real people ask in that situation; the tutor picks from it by context.
-- **Corrects without killing the conversation.** By default mistakes are fixed by a quiet recast inside the reply ("Oh, you *came back* from Milan last week?"). A spoken correction with "can you say it?" is rare and reserved for what matters. Everything else goes into the closing summary.
+- **Corrects without killing the conversation.** By default mistakes are fixed by a quiet recast inside the reply ("Oh, you *came back* from Milan last week?"). A spoken correction with "can you say it?" comes as often as you choose: rarely, normally or for every mistake. Everything else goes into the closing summary.
 - **Native-language rescue.** Say a word in your own language mid-sentence; the tutor gives the English, asks you to say the sentence again, and checks the word later.
-- **Voice commands.** "Let's change the topic", "be stricter", "wait longer, I need time to think", "answer faster", "speak slower", "translate everything you say", "you are a border officer at Milan airport, ask me questions", "stop" / «хватит».
+- **Voice commands.** "Let's change the topic", "be stricter", "wait longer, I need time to think", "answer faster", "speak slower", "correct me more often", "translate everything you say", "you are a border officer at Milan airport, ask me questions", "stop" / «хватит».
 - **Four characters:** a funny friend, a strict coach, a playful teaser, a calm and patient one.
 - **Car mode.** Android Auto media app, steering-wheel buttons (play/pause, next question, repeat), "Ready?" when the phone connects to the car, silence while the navigator speaks, automatic end when the phone disconnects.
 - **Thinking pause.** How long the tutor waits before answering is adjustable from 1 to 5 seconds, by slider or by voice.

@@ -422,6 +422,7 @@ class SessionEngine(private val app: Application) {
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
                     "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
+                    "correction_rate" to AppSettings.correctionRule(settings.corrections),
                     "greeting" to firstStep + greeting,
                     "level_note" to levelNote,
                     "continue_hint" to (recent.firstOrNull()?.let { "The lesson practised last is \"${it.title}\" (${it.id}): offer to continue it or to do something else." }
@@ -483,6 +484,7 @@ class SessionEngine(private val app: Application) {
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
                     "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
+                    "correction_rate" to AppSettings.correctionRule(settings.corrections),
                     "review_items" to reviewItems(),
                     // Last, so that braces in a recap are never read as placeholders.
                     "recap" to recap.orEmpty(),
@@ -766,12 +768,12 @@ class SessionEngine(private val app: Application) {
             newLessonSession -> listOf(
                 LiveProtocol.OPEN_LESSON, LiveProtocol.START_LEVEL_CHECK, LiveProtocol.REVIEW_MISTAKES,
                 LiveProtocol.END_SESSION, LiveProtocol.SET_PERSONA, LiveProtocol.SET_PAUSE,
-                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED,
+                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED, LiveProtocol.SET_CORRECTIONS,
             )
             levelCheckSession -> listOf(LiveProtocol.END_SESSION)
             lesson != null -> listOf(
                 LiveProtocol.END_SESSION, LiveProtocol.CHANGE_TOPIC, LiveProtocol.SET_PERSONA, LiveProtocol.SET_PAUSE,
-                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED,
+                LiveProtocol.SET_TRANSLATION, LiveProtocol.SET_SPEED, LiveProtocol.SET_CORRECTIONS,
             )
             else -> listOf(LiveProtocol.END_SESSION)
         }
@@ -952,6 +954,7 @@ class SessionEngine(private val app: Application) {
             LiveProtocol.SET_PAUSE -> setPause(call)
             LiveProtocol.SET_TRANSLATION -> setTranslation(call)
             LiveProtocol.SET_SPEED -> setSpeed(call)
+            LiveProtocol.SET_CORRECTIONS -> setCorrections(call)
         }
     }
 
@@ -1054,6 +1057,23 @@ class SessionEngine(private val app: Application) {
             "ok. From now on speak only English again. Say so in one short line and continue."
         }
         readyClient?.send(LiveProtocol.toolResultMessage(call.callId, call.name, rule))
+    }
+
+    /** Ученик попросил поправлять чаще или реже: новое правило действует сразу и запоминается. */
+    private fun setCorrections(call: ServerEvent.ToolCall) {
+        val current = settings ?: return
+        val levels = AppSettings.CORRECTION_LEVELS
+        val step = if (call.args["change"].orEmpty().trim().lowercase().startsWith("less")) -1 else 1
+        val level = levels[(levels.indexOf(current.corrections).coerceAtLeast(0) + step).coerceIn(0, levels.lastIndex)]
+        val updated = current.copy(corrections = level)
+        settings = updated
+        scope.launch { runCatching { settingsRepository.save(updated) } }
+        readyClient?.send(
+            LiveProtocol.toolResultMessage(
+                call.callId, call.name,
+                "ok. Your correction frequency from now on: ${AppSettings.correctionRule(level)} Tell the learner in one short line how often you will correct them now, and continue.",
+            ),
+        )
     }
 
     /** Ученик попросил говорить медленнее или быстрее: скорость меняется сразу и запоминается. */

@@ -60,6 +60,12 @@ just a few words. Now and then you ask the other person a question back. Never b
 only the question, the way a tired person after work would. Never mention that you are playing a role.
 Reply with the learner's next line only, with no quotes and no name.`
 
+const CORRECTION_RULES = {
+  "often": "Often. The learner wants to be corrected a lot. In every learner turn that has a mistake, use tool 2 for the single most useful mistake of that turn; small mistakes (articles, prepositions, endings, a dropped am/is/are) count. Conditions b and c do not apply. Keep each correction short, and still answer what the learner said.",
+  "normal": "Normal. Take turns between the two tools. The first learner turn of the session that has a mistake gets tool 2. After that, each time a learner turn has a mistake, look at how you handled their previous mistaken turn: if you only recast it, you MUST use tool 2 now; if you used tool 2, recast now. Small mistakes (articles, prepositions, endings, a dropped am/is/are) count, and you pick the most useful mistake of the turn. Conditions b and c do not apply.",
+  "rare": "Rare. The learner wants an uninterrupted conversation: follow conditions a, b and c exactly as written."
+}
+
 const fill = (template, values) => Object.entries(values).reduce((t, [k, v]) => t.replaceAll(`{{${k}}}`, v), template)
 const read = (name) => fs.readFileSync(path.join(assets, name), 'utf8')
 
@@ -108,6 +114,7 @@ function setupMessage(systemInstruction) {
           tool('set_pause', 'Changes how long you wait in silence before you answer.', ['change', 'One of: longer, shorter, or a number of seconds from 1 to 5.']),
           tool('set_translation', "Turns on or off repeating everything you say in the learner's native language. Call it when the learner asks you to translate what you say, or to stop translating.", ['mode', 'One of: on, off.']),
           tool('set_speed', 'Changes how fast your voice is played. Call it when the learner asks you to speak slower or faster.', ['change', 'One of: slower, faster.']),
+          tool('set_corrections', 'Changes how often you correct the learner aloud. Call it when the learner asks you to correct them more, to correct every mistake, or to correct them less.', ['change', 'One of: more, less.']),
         ],
       }],
       realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: PAUSE_MS } },
@@ -161,6 +168,8 @@ function openLive(systemInstruction) {
               ? ((call.args || {}).mode === 'off'
                 ? 'ok. From now on speak only English again. Say so in one short line and continue.'
                 : 'ok. From now on, in every turn say it in English first, then say the same in Russian; keep both short. Start now: repeat your last question in both languages.')
+              : call.name === 'set_corrections'
+                ? 'ok. Your correction frequency from now on: ' + CORRECTION_RULES[(call.args || {}).change === 'less' ? 'rare' : 'often'] + ' Tell the learner in one short line how often you will correct them now, and continue.'
               : call.name === 'set_speed'
                 ? 'ok. Your voice is now played slower. Say so in one short line, also use shorter sentences, and continue.'
                 : 'ok'
@@ -209,6 +218,7 @@ const system = fill(read('tutor_base.md'), {
   profile: PROFILE,
   topic_instruction: prepared.instruction,
   review_items: 'none yet',
+  correction_rate: CORRECTION_RULES[opt('--corrections', 'normal')],
   translation_rule: args.includes('--translate')
     ? 'The learner has asked you to translate everything you say. In every turn say it in English first, then say the same in Russian, and keep both short. This is the one exception to "respond in English". If the learner asks you to stop translating, call the function set_translation with off.'
     : 'If the learner asks you to translate what you say (for example "переводи свои фразы", "translate everything you say"), call the function set_translation with on.',

@@ -49,7 +49,12 @@ android {
             if (signing != null) signingConfig = signingConfigs.getByName("own")
         }
         release {
-            isMinifyEnabled = false
+            // Выбрасывает из файла для установки неиспользуемый код и картинки (иначе он весит 50 МБ
+            // из-за библиотеки значков). В проекте нет кода, который ищет классы по имени, поэтому
+            // отдельные правила не нужны.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (signing != null) signingConfig = signingConfigs.getByName("own")
         }
     }

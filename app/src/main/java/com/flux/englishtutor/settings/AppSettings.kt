@@ -28,6 +28,8 @@ data class AppSettings(
     val pauseMs: Int = DEFAULT_PAUSE_MS,
     /** Репетитор повторяет каждую свою реплику на родном языке ученика. */
     val translate: Boolean = false,
+    /** Как часто репетитор поправляет вслух: [CORRECTIONS_RARE], [CORRECTIONS_NORMAL] или [CORRECTIONS_OFTEN]. */
+    val corrections: String = CORRECTIONS_NORMAL,
 ) {
     val hasApiKey: Boolean get() = apiKey.isNotBlank()
 
@@ -37,6 +39,18 @@ data class AppSettings(
             "The learner has asked you to translate everything you say. In every turn say it in English first, then say the same in {{native_language}}, in the informal, friendly form of address, and keep both short. This is the one exception to \"respond in English\". If the learner asks you to stop translating, call the function set_translation with off."
         } else {
             "If the learner asks you to translate what you say (for example \"переводи свои фразы\", \"translate everything you say\"), call the function set_translation with on."
+        }
+
+        const val CORRECTIONS_RARE = "rare"
+        const val CORRECTIONS_NORMAL = "normal"
+        const val CORRECTIONS_OFTEN = "often"
+        val CORRECTION_LEVELS = listOf(CORRECTIONS_RARE, CORRECTIONS_NORMAL, CORRECTIONS_OFTEN)
+
+        /** Правило о частоте поправок для инструкции репетитору. */
+        fun correctionRule(level: String): String = when (level) {
+            CORRECTIONS_OFTEN -> "Often. The learner wants to be corrected a lot. In every learner turn that has a mistake, use tool 2 for the single most useful mistake of that turn; small mistakes (articles, prepositions, endings, a dropped am/is/are) count. Conditions b and c do not apply. Keep each correction short, and still answer what the learner said."
+            CORRECTIONS_RARE -> "Rare. The learner wants an uninterrupted conversation: follow conditions a, b and c exactly as written."
+            else -> "Normal. Take turns between the two tools. The first learner turn of the session that has a mistake gets tool 2. After that, each time a learner turn has a mistake, look at how you handled their previous mistaken turn: if you only recast it, you MUST use tool 2 now; if you used tool 2, recast now. Small mistakes (articles, prepositions, endings, a dropped am/is/are) count, and you pick the most useful mistake of the turn. Conditions b and c do not apply."
         }
 
         const val DEFAULT_PAUSE_MS = 2000
