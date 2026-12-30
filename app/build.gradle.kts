@@ -20,6 +20,22 @@ val signing: Properties? = System.getenv("VOICETUTOR_SIGNING")
     ?.takeIf { it.isFile }
     ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
 
+// Interface languages: English (res/values) plus every res/values-xx folder that has a strings.xml.
+// Adding a translation file is enough to add a language to the app.
+val uiLanguages: List<String> = listOf("en") + file("src/main/res").listFiles().orEmpty()
+    .filter { it.isDirectory && File(it, "strings.xml").isFile }
+    .mapNotNull { dir ->
+        val name = dir.name.removePrefix("values-")
+        when {
+            // values-b+sr+Latn -> sr-Latn
+            name.startsWith("b+") -> name.removePrefix("b+").replace("+", "-")
+            // values-es -> es, values-pt-rBR -> pt-BR; other qualifiers (night, sw600dp) are not languages
+            Regex("[a-z]{2,3}(-r[A-Z]{2})?").matches(name) -> name.replace("-r", "-")
+            else -> null
+        }
+    }
+    .sorted()
+
 android {
     // Имя пакета в исходниках осталось от проекта-основы; у установленного приложения своё имя.
     namespace = "com.flux.englishtutor"
@@ -31,6 +47,12 @@ android {
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
+        buildConfigField("String", "UI_LANGUAGES", "\"${uiLanguages.joinToString(",")}\"")
+    }
+
+    androidResources {
+        // Android 13+ shows the same languages under the app's language in system settings.
+        generateLocaleConfig = true
     }
 
     signingConfigs {
@@ -61,6 +83,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

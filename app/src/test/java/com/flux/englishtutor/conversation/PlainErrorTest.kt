@@ -1,7 +1,8 @@
 package com.flux.englishtutor.conversation
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlainErrorTest {
@@ -10,14 +11,14 @@ class PlainErrorTest {
         val text = plainError(
             "Could not prepare the lesson: Unable to resolve host \"generativelanguage.googleapis.com\": No address associated with hostname",
         )
-        assertTrue(text, text.startsWith("Телефон не нашёл адрес Google"))
+        assertEquals(Texts.get(R.string.err_no_address), text)
     }
 
     @Test
     fun countryRefusal_andLostConnection_areExplained() {
-        assertTrue(plainError("User location is not supported for the API use.").startsWith("Gemini недоступен"))
-        assertTrue(plainError("Connection failed: timeout").startsWith("Нет связи с Google"))
-        assertTrue(plainError("failed to connect to generativelanguage.googleapis.com").startsWith("Нет связи с Google"))
+        assertEquals(Texts.get(R.string.err_location), plainError("User location is not supported for the API use."))
+        assertEquals(Texts.get(R.string.err_no_connection), plainError("Connection failed: timeout"))
+        assertEquals(Texts.get(R.string.err_no_connection), plainError("failed to connect to generativelanguage.googleapis.com"))
     }
 
     @Test

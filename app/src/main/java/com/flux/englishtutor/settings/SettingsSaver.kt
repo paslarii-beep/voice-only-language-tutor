@@ -5,6 +5,8 @@
  */
 package com.flux.englishtutor.settings
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.ProviderException
@@ -32,7 +34,7 @@ internal class SettingsSaver(private val persist: suspend (AppSettings) -> Unit)
         } catch (e: Exception) {
             if (e !is IOException && e !is GeneralSecurityException && e !is ProviderException) throw e
             _state.value = SettingsSaveState(
-                errorMessage = "Could not save settings. Try Save again: ${e.message ?: e.javaClass.simpleName}",
+                errorMessage = Texts.get(R.string.err_save_settings, e.message ?: e.javaClass.simpleName),
             )
             return false
         } finally {

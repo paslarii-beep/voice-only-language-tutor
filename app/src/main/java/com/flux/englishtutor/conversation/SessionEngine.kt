@@ -44,6 +44,9 @@
  */
 package com.flux.englishtutor.conversation
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
+import com.flux.englishtutor.usage.resetClock
 import android.app.Application
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
@@ -353,9 +356,9 @@ class SessionEngine(private val app: Application) {
         liveModel = settings.liveModel
         require(mistakes == null || (MistakePractice.canStart(mistakes.size) && lessonId == null && !levelCheck))
         val title = when {
-            mistakes != null -> MISTAKE_PRACTICE_TITLE
-            levelCheck -> LEVEL_CHECK_TITLE
-            lessonId == null -> NEW_LESSON_TITLE
+            mistakes != null -> Texts.get(R.string.session_title_mistakes)
+            levelCheck -> Texts.get(R.string.session_title_level_check)
+            lessonId == null -> Texts.get(R.string.session_title_new_lesson)
             else -> null
         }
         _state.value = ConversationUiState(SessionStatus.Preparing, lessonTitle = title)
@@ -385,10 +388,10 @@ class SessionEngine(private val app: Application) {
             systemInstruction = if (mistakes != null) {
                 MistakePractice.instruction(template, settings, mistakes)
             } else {
-                Prompts.fill(template, mapOf("level" to settings.level, "native_language" to settings.nativeLanguage))
+                Prompts.fill(template, mapOf("level" to settings.level, "native_language" to settings.promptLanguage))
             }
         } catch (e: IOException) {
-            fail("Could not prepare the session: ${e.message ?: e.javaClass.simpleName}")
+            fail(Texts.get(R.string.err_prepare_session, e.message ?: e.javaClass.simpleName))
             return
         }
         resumeLesson = false
@@ -430,10 +433,10 @@ class SessionEngine(private val app: Application) {
                 Prompts.load(app, Prompts.NEW_LESSON),
                 mapOf(
                     "level" to settings.level,
-                    "native_language" to settings.nativeLanguage,
+                    "native_language" to settings.promptLanguage,
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
-                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
+                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.promptLanguage),
                     "correction_rate" to AppSettings.correctionRule(settings.corrections),
                     "greeting" to firstStep + greeting,
                     "level_note" to levelNote,
@@ -443,7 +446,7 @@ class SessionEngine(private val app: Application) {
                 ),
             )
         } catch (e: IOException) {
-            fail("Could not prepare the session: ${e.message ?: e.javaClass.simpleName}")
+            fail(Texts.get(R.string.err_prepare_session, e.message ?: e.javaClass.simpleName))
             return
         }
         resumeLesson = false
@@ -457,7 +460,7 @@ class SessionEngine(private val app: Application) {
      */
     private suspend fun prepare(settings: AppSettings, lessonId: String) {
         val app = app
-        val values = mapOf("level" to settings.level, "native_language" to settings.nativeLanguage)
+        val values = mapOf("level" to settings.level, "native_language" to settings.promptLanguage)
         try {
             val loaded = lessonStore.load(lessonId)
             _state.update { it.copy(lessonTitle = loaded.title) }
@@ -495,7 +498,7 @@ class SessionEngine(private val app: Application) {
                 topicValues + mapOf(
                     "persona" to AppSettings.personaText(settings.persona),
                     "profile" to settings.profile,
-                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.nativeLanguage),
+                    "translation_rule" to AppSettings.translationRule(settings.translate).replace("{{native_language}}", settings.promptLanguage),
                     "correction_rate" to AppSettings.correctionRule(settings.corrections),
                     "review_items" to reviewItems(),
                     // Last, so that braces in a recap are never read as placeholders.
@@ -503,7 +506,7 @@ class SessionEngine(private val app: Application) {
                 ),
             )
         } catch (e: IOException) {
-            fail("Could not prepare the lesson: ${e.message ?: e.javaClass.simpleName}")
+            fail(Texts.get(R.string.err_prepare_lesson, e.message ?: e.javaClass.simpleName))
             return
         }
         beginAudio()
@@ -523,7 +526,7 @@ class SessionEngine(private val app: Application) {
                 mistakes.forEach { append("- ").append(it.original).append(" -> ").append(it.corrected).append('\n') }
             }
             if (words.isNotEmpty()) {
-                append("Words and phrases the learner needed earlier (English - ${settings?.nativeLanguage ?: "native language"}):\n")
+                append("Words and phrases the learner needed earlier (English - ${settings?.promptLanguage ?: "native language"}):\n")
                 words.forEach { append("- ").append(it.english).append(" - ").append(it.native).append('\n') }
             }
             if (isEmpty()) append("none yet")
@@ -538,7 +541,7 @@ class SessionEngine(private val app: Application) {
             Prompts.load(app, Prompts.LESSON_RECAP),
             mapOf(
                 "level" to settings.level,
-                "native_language" to settings.nativeLanguage,
+                "native_language" to settings.promptLanguage,
                 "topic_instruction" to instruction,
                 "recap" to lesson.recap.orEmpty(),
                 "transcript" to lesson.transcript,
@@ -552,7 +555,7 @@ class SessionEngine(private val app: Application) {
         halfDuplex = route == AudioRoute.CarMedia
         focusRequest = focusRequestFor(route)
         if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            fail("Audio is in use by another app.")
+            fail(Texts.get(R.string.err_audio_busy))
             return
         }
         if (!wakeLock.isHeld) wakeLock.acquire(MAX_SESSION_MS)
@@ -576,7 +579,7 @@ class SessionEngine(private val app: Application) {
         heldSince = 0L
         setupTimeout = scope.launch {
             delay(SETUP_TIMEOUT_MS)
-            if (!connectedOnce) fail("The server does not answer. Check the internet connection and the VPN.")
+            if (!connectedOnce) fail(Texts.get(R.string.err_server_silent))
         }
         connect()
     }
@@ -709,7 +712,7 @@ class SessionEngine(private val app: Application) {
                         val prompt = Prompts.fill(
                             Prompts.load(app, Prompts.SESSION_REVIEW),
                             mapOf(
-                                "level" to settings.level, "native_language" to settings.nativeLanguage,
+                                "level" to settings.level, "native_language" to settings.promptLanguage,
                                 "source" to ReviewJson.source(end.source).toString(),
                             ),
                         )
@@ -725,8 +728,8 @@ class SessionEngine(private val app: Application) {
                 runCatching { vocabStore.add(record.result.vocabulary) }
                 show { it.copy(record = record) }
             } catch (e: IOException) {
-                val action = if (reviewGeneration.hasGenerated) "save the session review and mistakes" else "review this session"
-                show { it.copy(errorMessage = "Could not $action: ${e.message ?: e.javaClass.simpleName}. Try again.") }
+                val text = if (reviewGeneration.hasGenerated) R.string.err_save_review else R.string.err_make_review
+                show { it.copy(errorMessage = Texts.get(text, e.message ?: e.javaClass.simpleName)) }
             } finally {
                 _busy.update { it - 1 }
             }
@@ -840,7 +843,7 @@ class SessionEngine(private val app: Application) {
     private fun onConnectionLost(message: String, cause: CloseCause) {
         if (cause == CloseCause.QuotaExhausted) {
             scope.launch { runCatching { usageStore.markQuotaHit() } }
-            fail(QUOTA_MESSAGE)
+            fail(Texts.get(R.string.err_quota, resetClock(System.currentTimeMillis())))
             return
         }
         // A first connection that never completed setup points to a configuration problem. Model
@@ -977,9 +980,11 @@ class SessionEngine(private val app: Application) {
      * HOW: Модель склонна подводить итог сама, когда материал занятия кончился. В обычном занятии
      * первый такой вызов без слов «хватит», «stop» и подобных отклоняется, и репетитор получает
      * указание продолжать. Второй вызов подряд принимается: распознавание речи могло не узнать просьбу.
+     * На любом другом языке просьбу узнаём по словам ученика, которые репетитор передаёт в вызове:
+     * они должны найтись в том, что ученик действительно сказал (см. [askedToStop]).
      */
     private fun endIfAsked(call: ServerEvent.ToolCall) {
-        if (lesson == null || endRefused || learnerAskedToStop()) {
+        if (lesson == null || endRefused || learnerAskedToStop(call.args["learner_words"].orEmpty())) {
             endByVoice()
             return
         }
@@ -987,16 +992,18 @@ class SessionEngine(private val app: Application) {
         readyClient?.send(
             LiveProtocol.toolResultMessage(
                 call.callId, call.name,
-                "error: the learner did not ask to stop, so the session goes on. Do not sum up and do not say goodbye. " +
+                "error: the app did not find a request to stop in what the learner said. If the learner did ask to stop, " +
+                    "in English or in their own language, call end_session again with their exact words. " +
+                    "Otherwise the session goes on: do not sum up and do not say goodbye. " +
                     "Say in one short line that this part is done, then go straight on: a new round with new " +
                     "situations of the same kind, or the same ones made harder, or free talk on the same topic.",
             ),
         )
     }
 
-    private fun learnerAskedToStop(): Boolean {
+    private fun learnerAskedToStop(quoted: String): Boolean {
         val recent = _state.value.transcript.takeLast(2).joinToString(" ") { it.learner } + " " + learnerText
-        return STOP_WORDS.containsMatchIn(recent)
+        return askedToStop(recent, quoted)
     }
 
     /** Leaves the running session, keeps what a lesson taught, and opens another session in the same mode. */
@@ -1093,7 +1100,7 @@ class SessionEngine(private val app: Application) {
         settings = updated
         scope.launch { runCatching { settingsRepository.save(updated) } }
         val rule = if (on) {
-            "ok. From now on, in every turn say it in English first, then say the same in ${current.nativeLanguage}, in the informal, friendly form of address; keep both short. Start now: repeat your last question in both languages."
+            "ok. From now on, in every turn say it in English first, then say the same in ${current.promptLanguage}, in the informal, friendly form of address; keep both short. Start now: repeat your last question in both languages."
         } else {
             "ok. From now on speak only English again. Say so in one short line and continue."
         }
@@ -1191,7 +1198,7 @@ class SessionEngine(private val app: Application) {
             try {
                 val prompt = Prompts.fill(
                     Prompts.load(app, Prompts.SESSION_REVIEW),
-                    mapOf("level" to current.level, "native_language" to current.nativeLanguage, "source" to ReviewJson.source(source).toString()),
+                    mapOf("level" to current.level, "native_language" to current.promptLanguage, "source" to ReviewJson.source(source).toString()),
                 )
                 val result = topicPreparer.review(current.apiKey, current.textModel, prompt, source)
                 val record = SessionReview("review-${UUID.randomUUID()}", System.currentTimeMillis(), source, result)
@@ -1219,7 +1226,7 @@ class SessionEngine(private val app: Application) {
             val created = try {
                 val metaPrompt = Prompts.fill(
                     Prompts.load(app, Prompts.TOPIC_PREPARATION),
-                    mapOf("level" to settings.level, "native_language" to settings.nativeLanguage, "topic" to request),
+                    mapOf("level" to settings.level, "native_language" to settings.promptLanguage, "topic" to request),
                 )
                 val topic = topicPreparer.prepare(settings.apiKey, settings.textModel, metaPrompt)
                 // Ids sort by creation, which orders the lessons created by voice on Home.
@@ -1239,7 +1246,7 @@ class SessionEngine(private val app: Application) {
                 _state.update {
                     it.copy(
                         status = if (paused) SessionStatus.Paused else SessionStatus.Listening,
-                        errorMessage = "Could not create the lesson: $message",
+                        errorMessage = Texts.get(R.string.err_create_lesson, message),
                     )
                 }
                 return@launch
@@ -1285,7 +1292,7 @@ class SessionEngine(private val app: Application) {
                 grade = {
                     val prompt = Prompts.fill(
                         Prompts.load(app, Prompts.LEVEL_CHECK_EVALUATION),
-                        mapOf("level" to settings.level, "native_language" to settings.nativeLanguage, "transcript" to transcript),
+                        mapOf("level" to settings.level, "native_language" to settings.promptLanguage, "transcript" to transcript),
                     )
                     val assessed = topicPreparer.assess(settings.apiKey, settings.textModel, prompt)
                     LevelCheckRecord(System.currentTimeMillis(), settings.level, assessed, transcript)
@@ -1314,13 +1321,13 @@ class SessionEngine(private val app: Application) {
             _state.update { it.copy(status = SessionStatus.Evaluated, levelCheckResult = result) }
         } catch (e: IOException) {
             if (auto) {
-                fail("Could not check your level: ${e.message ?: e.javaClass.simpleName}")
+                fail(Texts.get(R.string.err_check_level, e.message ?: e.javaClass.simpleName))
                 return
             }
             _state.update {
                 it.copy(
                     status = SessionStatus.Error,
-                    errorMessage = "Could not check your level: ${e.message ?: e.javaClass.simpleName}",
+                    errorMessage = Texts.get(R.string.err_check_level, e.message ?: e.javaClass.simpleName),
                     canRetryEvaluation = true,
                 )
             }
@@ -1356,7 +1363,7 @@ class SessionEngine(private val app: Application) {
             } catch (e: IOException) {
                 if (lesson?.id == updated.id) {
                     _state.update {
-                        it.copy(progressSaveError = "Could not save progress: ${e.message ?: e.javaClass.simpleName}. Keep practicing to retry.")
+                        it.copy(progressSaveError = Texts.get(R.string.err_save_progress, e.message ?: e.javaClass.simpleName))
                     }
                 }
             }
@@ -1532,12 +1539,6 @@ class SessionEngine(private val app: Application) {
 
         /** In the car the tutor's last words still sound in the cabin after the phone has sent them. */
         const val HALF_DUPLEX_TAIL_MS = 900L
-        /** Слова, которыми ученик просит закончить (английские и русские). */
-        val STOP_WORDS = Regex(
-            "\\b(stop|enough|finish|that'?s all|good ?bye|bye|see you|have to go|gotta go|got to go|let'?s end|end the (lesson|session))\\b" +
-                "|хватит|стоп|законч|заверш|до свидания|на сегодня|пока\\b",
-            RegexOption.IGNORE_CASE,
-        )
         /** Сколько ждать начала подтверждения после смены паузы голосом. */
         const val PAUSE_CONFIRM_MS = 3_000L
 
@@ -1564,13 +1565,6 @@ class SessionEngine(private val app: Application) {
         /** Delay before each consecutive retry of a dropped connection; the first is immediate. */
         val RETRY_DELAYS_MS = listOf(0L, 1_000L, 2_000L, 4_000L, 8_000L, 16_000L, 30_000L, 30_000L)
 
-        const val QUOTA_MESSAGE = "Бесплатный лимит Gemini на сегодня исчерпан. Он обнулится около 11:00 по Москве."
-
-        const val NEW_LESSON_TITLE = "New lesson"
-
-        const val LEVEL_CHECK_TITLE = "Level check"
-        const val MISTAKE_PRACTICE_TITLE = "Review my mistakes"
-
         /** The level check plays the tutor at normal speed. */
         const val LEVEL_CHECK_SPEED = 1f
 
@@ -1588,16 +1582,40 @@ class SessionEngine(private val app: Application) {
 }
 
 /**
+ * WHAT: Просил ли ученик закончить: [recent] — его последние реплики, [quoted] — его слова, как их передал репетитор.
+ * HOW: Английские и русские просьбы узнаются по известным словам. Для любого другого языка списка слов
+ * нет, поэтому верим цитате репетитора, если хотя бы половина её слов есть в распознанной речи ученика:
+ * придуманную просьбу так не подтвердить, а настоящая подтверждается на любом языке.
+ */
+internal fun askedToStop(recent: String, quoted: String): Boolean {
+    if (STOP_WORDS.containsMatchIn(recent)) return true
+    val heard = wordsOf(recent).toSet()
+    val said = wordsOf(quoted)
+    return said.isNotEmpty() && said.count { it in heard } * 2 >= said.size
+}
+
+/** Слова, которыми ученик просит закончить (английские и русские); для остальных языков — см. [askedToStop]. */
+private val STOP_WORDS = Regex(
+    "\\b(stop|enough|finish|that'?s all|good ?bye|bye|see you|have to go|gotta go|got to go|let'?s end|end the (lesson|session))\\b" +
+        "|хватит|стоп|законч|заверш|до свидания|на сегодня|пока\\b",
+    RegexOption.IGNORE_CASE,
+)
+
+private val NOT_A_WORD = Regex("[^\\p{L}\\p{N}]+")
+
+private fun wordsOf(text: String): List<String> = text.lowercase().split(NOT_A_WORD).filter { it.length >= 2 }
+
+/**
  * Понятный текст для ошибок, причину которых человек может устранить сам.
  * Google отвечает "User location is not supported", когда видит телефон из страны без доступа к Gemini.
  */
 internal fun plainError(raw: String): String = when {
     raw.contains("location is not supported", ignoreCase = true) ->
-        "Gemini недоступен в стране, из которой идёт запрос. Если пользуешься VPN, включи его и нажми ▶ ещё раз."
+        Texts.get(R.string.err_location)
     NO_ADDRESS.containsMatchIn(raw) ->
-        "Телефон не нашёл адрес Google: нет интернета или VPN ещё подключается. Проверь интернет и VPN и нажми ▶ ещё раз."
+        Texts.get(R.string.err_no_address)
     NO_CONNECTION.containsMatchIn(raw) ->
-        "Нет связи с Google. Проверь интернет и VPN и нажми ▶ ещё раз."
+        Texts.get(R.string.err_no_connection)
     else -> raw
 }
 

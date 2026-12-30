@@ -1,7 +1,8 @@
 package com.flux.englishtutor.usage
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -24,24 +25,23 @@ class UsageTest {
     }
 
     @Test
-    fun talks_declinesRussianNoun() {
-        assertEquals("1 разговор", talks(1))
-        assertEquals("3 разговора", talks(3))
-        assertEquals("5 разговоров", talks(5))
-        assertEquals("11 разговоров", talks(11))
-        assertEquals("21 разговор", talks(21))
+    fun talks_takesThePluralFormFromResources() {
+        // The word form itself ("разговор / разговора / разговоров") comes from res/values-xx.
+        assertEquals(Texts.plural(R.plurals.usage_talks, 1), talks(1))
+        assertEquals(Texts.plural(R.plurals.usage_talks, 21), talks(21))
     }
 
     @Test
     fun usageLine_showsCountMinutesAndReset() {
         val now = at("2026-12-28T21:00:00+03:00[Europe/Moscow]")
         assertEquals(
-            "Сегодня: 3 разговора, 27 мин.",
+            Texts.get(R.string.usage_today, talks(3), 27),
             usageLine(Usage("2026-12-28", sessions = 3, seconds = 27 * 60 + 40), now, moscow),
         )
-        assertTrue(usageLine(Usage("2026-12-28"), now, moscow).startsWith("Сегодня разговоров ещё не было"))
+        assertEquals(Texts.get(R.string.usage_none), usageLine(Usage("2026-12-28"), now, moscow))
         val hit = usageLine(Usage("2026-12-28", 4, 600, quotaHitAt = at("2026-12-28T18:40:00+03:00[Europe/Moscow]")), now, moscow)
-        assertTrue(hit, hit.startsWith("Лимит Google на сегодня исчерпан (в 18:40). Обнулится в 11:00."))
+        // Both clock times are local: when the limit was hit and when it resets.
+        assertEquals(Texts.get(R.string.usage_quota_hit, "18:40", "11:00", talks(4), 10), hit)
     }
 
     @Test

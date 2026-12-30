@@ -32,6 +32,7 @@ Most language apps teach you to read and to tap. But the hard part of a language
 - **Your own material.** Make a lesson from a topic said aloud, or from a file: PDF, DOCX, EPUB, FB2, RTF, TXT, HTML, PPTX.
 - **Level check.** A ten-minute spoken placement interview (CEFR A1–C2).
 - **Voice sampler.** Thirty voices; listen to each before choosing.
+- **Interface in English and Russian.** It follows the phone's language and can be switched in Settings. Your native language (the one the tutor understands when you are stuck, and the language of the written summary) can be any: set it in Settings.
 
 ## What you need
 
@@ -87,13 +88,17 @@ On Windows, `build.ps1` and `install.ps1` do the same (edit the paths at the top
 
 ```bash
 GEMINI_API_KEY=... node tools/talk.mjs "Talking with a friend about my last trip abroad" 12
+GEMINI_API_KEY=... node tools/talk.mjs "At the café" 8 --native Spanish --review
 ```
+
+`--native` sets the learner's native language (Russian by default); `--review` adds the written summary the app makes after a session.
 
 ## Where to change things
 
 - How the tutor behaves: `app/src/main/assets/prompts/tutor_base.md` (plain English, no code).
 - How lessons are prepared: `app/src/main/assets/prompts/topic_preparation.md`.
 - The lesson catalog: `app/src/main/assets/lessons.json`.
+- Interface texts: `app/src/main/res/values/strings.xml` (English) and `values-ru/strings.xml` (Russian).
 - Session logic, car mode, audio: `app/src/main/java/com/flux/englishtutor/`.
 
 ## Help wanted
@@ -103,6 +108,8 @@ Opinions are as welcome as code: this is one person's taste so far, and it needs
 - would change the interface (it is plain on purpose, but it can be better);
 - tried it in a real car (which car, which phone, what worked);
 - want another target or native language;
+- can translate the interface into your language: it is one file and no programming, see [TRANSLATING.md](TRANSLATING.md);
+- speak a language other than Russian and tried the tutor with it: did it understand your words and your spoken requests?
 - think the tutor talks unnaturally somewhere: paste the exchange;
 - have an idea for a lesson or an exercise.
 

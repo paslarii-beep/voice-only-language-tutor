@@ -5,6 +5,8 @@
  */
 package com.flux.englishtutor.lesson
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import com.flux.englishtutor.prompt.PreparedTopic
 import com.flux.englishtutor.settings.AppSettings
 import java.io.IOException
@@ -116,7 +118,7 @@ class TextLessonCreatorTest {
         assertNull(creator.create(request, settings))
         assertFalse(creator.state.value.preparing)
         assertTrue(creator.state.value.errorMessage!!.contains("disk full"))
-        assertTrue(creator.state.value.errorMessage!!.contains("Try again"))
+        assertEquals(Texts.get(R.string.err_create_lesson_retry, "disk full"), creator.state.value.errorMessage)
     }
 
     @Test fun leavingCancelsSuspendedPreparationWithoutSavingOrReturningSuccess() = runBlocking {

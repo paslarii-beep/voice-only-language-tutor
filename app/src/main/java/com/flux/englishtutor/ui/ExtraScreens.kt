@@ -1,5 +1,5 @@
 /*
- * WHAT: Three small screens in Russian: adding a text as lessons, the learner's saved words, and
+ * WHAT: Three small screens: adding a text as lessons, the learner's saved words, and
  * the one-time preparation of the phone for sessions in the car.
  * HOW: Plain lists and buttons in the app theme. The preparation screen only opens the system's
  * own permission dialogs and settings pages; it changes nothing by itself.
@@ -55,10 +55,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.flux.englishtutor.R
 import com.flux.englishtutor.lesson.DocImporter
 import com.flux.englishtutor.lesson.Lesson
 import com.flux.englishtutor.lesson.LessonStore
@@ -80,7 +83,7 @@ private fun SimpleScreen(title: String, onBack: () -> Unit, content: @Composable
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
                 },
             )
         },
@@ -97,18 +100,20 @@ fun ImportScreen(request: ImportRequest, settings: AppSettings, onOpenLesson: (S
     val context = LocalContext.current
     var lessons by remember(request) { mutableStateOf<List<Lesson>?>(null) }
     var error by remember(request) { mutableStateOf<String?>(null) }
+    val sharedTitle = stringResource(R.string.add_text_shared_title)
+    val readError = stringResource(R.string.add_text_read_error)
     LaunchedEffect(request) {
         val importer = DocImporter(context.applicationContext, LessonStore(context))
         try {
             lessons = when {
                 request.uri != null -> importer.importFile(request.uri, settings)
-                else -> importer.importText(request.title ?: "Shared text", request.text.orEmpty())
+                else -> importer.importText(request.title ?: sharedTitle, request.text.orEmpty())
             }
         } catch (e: IOException) {
-            error = e.message ?: "Не получилось прочитать файл."
+            error = e.message ?: readError
         }
     }
-    SimpleScreen("Новый текст", onBack) { padding ->
+    SimpleScreen(stringResource(R.string.add_text_title), onBack) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -117,26 +122,26 @@ fun ImportScreen(request: ImportRequest, settings: AppSettings, onOpenLesson: (S
             when {
                 error != null -> {
                     Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
-                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Назад") }
+                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_back)) }
                 }
                 made == null -> {
                     CircularProgressIndicator()
-                    Text("Читаю файл… PDF читается через Gemini, это может занять до пары минут.", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.add_text_reading), style = MaterialTheme.typography.bodyLarge)
                 }
                 else -> {
                     Text(
-                        if (made.size == 1) "Готово. Текст добавлен как занятие «${made[0].title}»."
-                        else "Готово. Текст длинный, поэтому разбит на ${made.size} частей. Они лежат в списке занятий по порядку.",
+                        if (made.size == 1) stringResource(R.string.add_text_done_single, made[0].title)
+                        else pluralStringResource(R.plurals.add_text_done_parts, made.size, made.size),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
-                        "В машине занятие найдётся на вкладке «Мои тексты и темы», или просто скажите репетитору его название.",
+                        stringResource(R.string.add_text_car_hint),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Button(onClick = { onOpenLesson(made[0].id) }, enabled = settings.hasApiKey, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (made.size == 1) "Обсудить сейчас" else "Начать с первой части")
+                        Text(if (made.size == 1) stringResource(R.string.add_text_discuss_now) else stringResource(R.string.add_text_start_first_part))
                     }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("К списку занятий") }
+                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_text_to_lessons)) }
                 }
             }
         }
@@ -157,7 +162,7 @@ fun WordsScreen(onBack: () -> Unit) {
             emptyList()
         }
     }
-    SimpleScreen("Мои слова", onBack) { padding ->
+    SimpleScreen(stringResource(R.string.words_title), onBack) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(24.dp),
@@ -165,12 +170,12 @@ fun WordsScreen(onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "Слова и выражения, которых не хватило в разговоре. Репетитор сам возвращается к ним в следующих занятиях, к каждому до четырёх раз.",
+                    stringResource(R.string.words_intro),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (words == null) item { CircularProgressIndicator() }
-            if (words?.isEmpty() == true) item { Text("Пока пусто. Слова появятся после первого занятия.") }
+            if (words?.isEmpty() == true) item { Text(stringResource(R.string.words_empty)) }
             items(words.orEmpty(), key = { it.english }) { word ->
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +188,7 @@ fun WordsScreen(onBack: () -> Unit) {
                                 runCatching { store.delete(word.english) }
                                 version++
                             }
-                        }) { Text("Убрать") }
+                        }) { Text(stringResource(R.string.words_remove)) }
                     }
                 }
             }
@@ -216,41 +221,41 @@ fun SetupScreen(settings: AppSettings, onOpenSettings: () -> Unit, onBack: () ->
     val overlay = Settings.canDrawOverlays(context)
     val battery = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
-    SimpleScreen("Подготовка к машине", onBack) { padding ->
+    SimpleScreen(stringResource(R.string.car_setup_title), onBack) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Сделайте это один раз. Тогда в машине приложение появится на экране Android Auto, а репетитор сам спросит «Ready?» после подключения телефона.",
+                stringResource(R.string.car_setup_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            SetupRow("1. Ключ Gemini", settings.hasApiKey, "Без ключа разговор не начнётся.", "Открыть настройки", onOpenSettings)
-            SetupRow("2. Микрофон", mic, "Чтобы репетитор вас слышал.", "Разрешить") { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
-            SetupRow("3. Уведомления", notifications, "Значок идущего разговора с кнопкой «Закончить».", "Разрешить") {
+            SetupRow(stringResource(R.string.car_setup_key_title), settings.hasApiKey, stringResource(R.string.car_setup_key_why), stringResource(R.string.car_setup_open_settings), onOpenSettings)
+            SetupRow(stringResource(R.string.car_setup_mic_title), mic, stringResource(R.string.car_setup_mic_why), stringResource(R.string.car_setup_allow)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
+            SetupRow(stringResource(R.string.car_setup_notifications_title), notifications, stringResource(R.string.car_setup_notifications_why), stringResource(R.string.car_setup_allow)) {
                 if (Build.VERSION.SDK_INT >= 33) ask.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
             }
-            SetupRow("4. Устройства поблизости (Bluetooth)", bluetooth, "По подключению к машине репетитор понимает, что пора спросить «Ready?».", "Разрешить") {
+            SetupRow(stringResource(R.string.car_setup_bluetooth_title), bluetooth, stringResource(R.string.car_setup_bluetooth_why), stringResource(R.string.car_setup_allow)) {
                 if (Build.VERSION.SDK_INT >= 31) ask.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT))
             }
-            SetupRow("5. Поверх других приложений", overlay, "Позволяет приложению самому открыться, если телефон не даёт микрофон в фоне.", "Открыть настройку") {
+            SetupRow(stringResource(R.string.car_setup_overlay_title), overlay, stringResource(R.string.car_setup_overlay_why), stringResource(R.string.car_setup_open_setting)) {
                 open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
             }
-            SetupRow("6. Не усыплять приложение", battery, "Иначе телефон может оборвать разговор при выключенном экране.", "Разрешить") {
+            SetupRow(stringResource(R.string.car_setup_battery_title), battery, stringResource(R.string.car_setup_battery_why), stringResource(R.string.car_setup_allow)) {
                 open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")))
             }
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("7. Huawei: запуск приложений", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.car_setup_huawei_title), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Настройки телефона → Приложения → Запуск приложений → Voice Tutor → «Управление вручную» и включить все три переключателя: автозапуск, косвенный запуск, работа в фоне. Этого приложение проверить само не может.",
+                        stringResource(R.string.car_setup_huawei_steps),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    OutlinedButton(onClick = { open(appDetails(context)) }) { Text("Открыть сведения о приложении") }
+                    OutlinedButton(onClick = { open(appDetails(context)) }) { Text(stringResource(R.string.car_setup_open_app_info)) }
                 }
             }
             Text(
-                "В машине: телефон по проводу, VPN включён. Кнопки руля: ▶/пауза, «вперёд» — дальше, «назад» — повторить. Закончить можно словами «хватит» или «stop».",
+                stringResource(R.string.car_setup_in_car_hint),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -267,7 +272,7 @@ private fun SetupRow(title: String, done: Boolean, why: String, action: String, 
             Text(if (done) "✓ $title" else title, style = MaterialTheme.typography.titleMedium)
             Text(why, style = MaterialTheme.typography.bodyMedium)
             if (done) {
-                Text("Готово", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.car_setup_done), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             } else {
                 Button(onClick = onClick) { Text(action) }
             }

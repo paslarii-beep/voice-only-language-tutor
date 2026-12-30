@@ -6,6 +6,8 @@
  */
 package com.flux.englishtutor
 
+import com.flux.englishtutor.i18n.AppLanguage
+import com.flux.englishtutor.i18n.Texts
 import android.app.Application
 import androidx.car.app.connection.CarConnection
 import com.flux.englishtutor.car.TutorService
@@ -19,6 +21,8 @@ class TutorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Notifications, the car screen and error messages take their texts in the interface language.
+        Texts.use(AppLanguage.wrap(this))
         engine = SessionEngine(this)
         // A phone without Android Auto simply never reports a car.
         runCatching {

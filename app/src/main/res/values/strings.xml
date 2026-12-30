@@ -1,3 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Voice Tutor</string>
+    <!-- The app name is not translated. -->
+    <string name="app_name" translatable="false">Voice Tutor</string>
+
+    <!-- Home, lesson lists, level history, mistakes, session reviews -->
+    <!-- Shared by several screens -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_level_history">Level history</string>
+    <string name="common_my_mistakes">My mistakes</string>
+    <string name="common_session_reviews">Session reviews</string>
+    <string name="common_you_said">You said</string>
+    <string name="common_tutor_correction">Tutor\'s correction</string>
+
+    <!-- Home -->
+    <string name="home_new_lesson">New lesson</string>
+    <string name="home_new_lesson_prompt">Choose how to describe what you want to practice.</string>
+    <string name="home_by_voice">By voice</string>
+    <string name="home_by_text">By text</string>
+    <string name="home_settings">Settings</string>
+    <!-- %1$s: CEFR level, %2$s: the learner's native language as saved in Settings -->
+    <string name="home_level_line">Level %1$s · %2$s</string>
+    <string name="home_check_level">Check my level</string>
+    <string name="home_my_words">My words</string>
+    <string name="home_reviews">Reviews</string>
+    <string name="home_add_text">Add text</string>
+    <string name="home_car_setup">Car setup</string>
+    <string name="home_mic_required">Microphone access is required so the tutor can hear you. Allow it when asked, or enable it in the system settings.</string>
+    <string name="home_reload_lessons">Reload lessons</string>
+    <string name="home_lessons">Lessons</string>
+    <string name="home_lesson_new">New</string>
+    <!-- %1$s: how long ago, one of the home_practiced_… texts -->
+    <string name="home_lesson_in_progress">In progress · %1$s</string>
+    <string name="home_lesson_options">Lesson options</string>
+    <string name="home_restart">Restart</string>
+    <string name="home_api_key_required">Gemini API key required</string>
+    <string name="home_api_key_hint">Add your key in Settings to start a lesson.</string>
+    <string name="home_open_settings">Open Settings</string>
+    <string name="home_practiced_just_now">just now</string>
+    <string name="home_practiced_hours_ago">%1$d h ago</string>
+    <string name="home_practiced_yesterday">yesterday</string>
+    <plurals name="home_practiced_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+
+    <!-- New lesson by text -->
+    <string name="text_lesson_title">New lesson by text</string>
+    <string name="text_lesson_heading">What would you like to practice?</string>
+    <!-- %1$s: the learner's native language as saved in Settings -->
+    <string name="text_lesson_hint">Write in English or %1$s. The tutor will speak English.</string>
+    <string name="text_lesson_request_label">Lesson request</string>
+    <string name="text_lesson_request_placeholder">For example: checking in at a campsite</string>
+    <string name="text_lesson_preparing">Preparing lesson…</string>
+    <string name="text_lesson_create">Create lesson</string>
+
+    <!-- Level history -->
+    <string name="level_history_estimate_note">Transcript-based estimates, not pronunciation scores or certified assessments.</string>
+    <string name="level_history_result_title">Level check result</string>
+    <string name="level_history_level_before">Level before check</string>
+    <string name="level_history_focus_lesson">Focus lesson</string>
+    <string name="level_history_empty">No level checks yet. Use Check my level on Home to start a spoken check.</string>
+    <!-- %1$s: assessed CEFR level, %2$s: the level before the check -->
+    <string name="level_history_record_line">Assessed %1$s · Previous %2$s</string>
+
+    <!-- My mistakes -->
+    <!-- %1$s: technical reason -->
+    <string name="mistakes_load_error">Could not load saved mistakes: %1$s. Try again.</string>
+    <string name="mistakes_intro">Corrections saved automatically at the end of your sessions. Occurrences count distinct session reviews, not repetition attempts.</string>
+    <!-- %1$d: how many corrections are selected, 0–5 -->
+    <string name="mistakes_choose">Choose 1–5 corrections for voice practice. %1$d of 5 selected.</string>
+    <string name="mistakes_api_key_hint">Add your API key in Settings to start voice practice.</string>
+    <string name="mistakes_mic_needed">Microphone permission is needed for voice practice. Try again to allow it.</string>
+    <string name="mistakes_review_button">Review my mistakes</string>
+    <string name="mistakes_empty">No saved mistakes yet. When you end a session, corrections worth keeping are saved here automatically.</string>
+    <string name="mistakes_occurrences">Occurrences: %1$d</string>
+    <!-- Screen-reader label of the checkbox. %1$s: the corrected sentence -->
+    <string name="mistakes_select_description">Select correction: %1$s</string>
+    <string name="mistakes_select_for_practice">Select for voice practice</string>
+    <!-- %1$s: technical reason -->
+    <string name="mistakes_delete_error">Could not delete this mistake: %1$s. Try Delete again.</string>
+    <string name="mistakes_deleting">Deleting…</string>
+
+    <!-- Session reviews -->
+    <string name="review_end_title">Review your session</string>
+    <string name="review_end_intro">Your session is reviewed automatically: corrections worth keeping are saved to My mistakes, with a next practice goal.</string>
+    <string name="review_no_speech">No learner speech was captured, so there is nothing to review.</string>
+    <string name="review_working">Reviewing your session and saving your mistakes…</string>
+    <string name="review_saved">Review saved</string>
+    <plurals name="review_corrections_saved">
+        <item quantity="one">%1$d correction saved to My mistakes.</item>
+        <item quantity="other">%1$d corrections saved to My mistakes.</item>
+    </plurals>
+    <string name="review_try_again">Try again</string>
+    <string name="review_back_home">Back to Home</string>
+    <string name="review_transcript_note">Based on the session transcript, not a pronunciation assessment.</string>
+    <string name="review_next_goal">Next practice goal</string>
+    <string name="review_new_words">New words</string>
+    <string name="review_no_corrections">No supported grammar or vocabulary corrections to show.</string>
+    <!-- %1$d: number of the turn in the session -->
+    <string name="review_you_said_turn">You said · Turn %1$d</string>
+    <string name="review_tutor_correction_turn">Tutor\'s correction · Turn %1$d</string>
+    <string name="review_title_single">Session review</string>
+    <string name="review_empty">No saved reviews yet. A review is created automatically when you choose End in a lesson.</string>
+
+    <!-- Conversation screen, adding a text, saved words, car setup -->
+    <!-- Conversation screen: status line -->
+    <string name="conv_status_preparing">Preparing lesson…</string>
+    <string name="conv_status_connecting">Connecting…</string>
+    <string name="conv_status_muted">Muted</string>
+    <string name="conv_status_listening">Listening…</string>
+    <string name="conv_status_speaking">Tutor is speaking</string>
+    <string name="conv_status_paused">Paused — audio interrupted</string>
+    <string name="conv_status_reconnecting">Reconnecting…</string>
+    <string name="conv_status_evaluating">Checking your level…</string>
+    <string name="conv_status_evaluated">Level check complete</string>
+    <string name="conv_status_ended">Session ended</string>
+
+    <!-- Conversation screen: controls -->
+    <string name="conv_back_to_home">Back to Home</string>
+    <string name="conv_common_retry">Try again</string>
+    <string name="conv_unmute">Unmute</string>
+    <string name="conv_mute">Mute</string>
+    <string name="conv_end_session">End session</string>
+
+    <!-- Conversation screen: level check result -->
+    <string name="conv_level_in_settings">Level in Settings</string>
+    <string name="conv_added_to_home">Added to Home</string>
+    <string name="conv_your_level">Your level: %1$s</string>
+    <string name="conv_strengths">Strengths</string>
+    <string name="conv_to_work_on">To work on</string>
+    <string name="conv_keep_level">Keep %1$s</string>
+    <string name="conv_apply_level">Apply %1$s</string>
+
+    <!-- Conversation screen: transcript -->
+    <string name="conv_transcript_empty">The conversation will appear here.</string>
+    <string name="conv_scroll_to_latest">Scroll to latest</string>
+
+
+    <!-- Adding a text as lessons -->
+    <string name="add_text_title">New text</string>
+    <string name="add_text_shared_title">Shared text</string>
+    <string name="add_text_read_error">Couldn\'t read the file.</string>
+    <string name="add_text_reading">Reading the file… PDFs are read through Gemini, which can take up to a couple of minutes.</string>
+    <string name="add_text_done_single">Done. The text was added as the lesson “%1$s”.</string>
+    <plurals name="add_text_done_parts">
+        <item quantity="one">Done. The text is long, so it was split into %1$d part. The parts are in the lesson list in order.</item>
+        <item quantity="other">Done. The text is long, so it was split into %1$d parts. They are in the lesson list in order.</item>
+    </plurals>
+    <string name="add_text_car_hint">In the car, you\'ll find the lesson on the “My texts and topics” tab, or just tell the tutor its name.</string>
+    <string name="add_text_discuss_now">Discuss now</string>
+    <string name="add_text_start_first_part">Start with the first part</string>
+    <string name="add_text_to_lessons">To the lesson list</string>
+
+    <!-- The learner's saved words -->
+    <string name="words_title">My words</string>
+    <string name="words_intro">Words and phrases you were missing in conversation. The tutor comes back to them by itself in later lessons, up to four times each.</string>
+    <string name="words_empty">Nothing here yet. Words will appear after your first lesson.</string>
+    <string name="words_remove">Remove</string>
+
+    <!-- Car setup checklist -->
+    <string name="car_setup_title">Car setup</string>
+    <string name="car_setup_intro">Do this once. Then in the car the app will appear on the Android Auto screen, and the tutor will ask “Ready?” by itself once the phone is connected.</string>
+    <string name="car_setup_key_title">1. Gemini key</string>
+    <string name="car_setup_key_why">A conversation won\'t start without a key.</string>
+    <string name="car_setup_open_settings">Open Settings</string>
+    <string name="car_setup_mic_title">2. Microphone</string>
+    <string name="car_setup_mic_why">So the tutor can hear you.</string>
+    <string name="car_setup_allow">Allow</string>
+    <string name="car_setup_notifications_title">3. Notifications</string>
+    <string name="car_setup_notifications_why">An icon for the ongoing conversation with an “End” button.</string>
+    <string name="car_setup_bluetooth_title">4. Nearby devices (Bluetooth)</string>
+    <string name="car_setup_bluetooth_why">The connection to the car tells the tutor it\'s time to ask “Ready?”.</string>
+    <string name="car_setup_overlay_title">5. Display over other apps</string>
+    <string name="car_setup_overlay_why">Lets the app open itself if the phone won\'t give it the microphone in the background.</string>
+    <string name="car_setup_open_setting">Open setting</string>
+    <string name="car_setup_battery_title">6. Don\'t put the app to sleep</string>
+    <string name="car_setup_battery_why">Otherwise the phone may cut the conversation off when the screen is off.</string>
+    <string name="car_setup_huawei_title">7. Huawei: app launch</string>
+    <string name="car_setup_huawei_steps">Phone Settings → Apps → App launch → Voice Tutor → “Manage manually” and turn on all three switches: auto-launch, secondary launch, run in background. The app can\'t check this by itself.</string>
+    <string name="car_setup_open_app_info">Open app info</string>
+    <string name="car_setup_in_car_hint">In the car: phone connected by cable, VPN on if you need one. Steering wheel buttons: ▶/pause, “next” — move on, “previous” — repeat. To finish, say “stop” or “that\'s enough”, in English or in your own language.</string>
+    <string name="car_setup_done">Done</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_saving">Saving…</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_api_key_title">Gemini API key</string>
+    <string name="settings_api_key_placeholder">Paste your key</string>
+    <string name="settings_api_key_hide">Hide key</string>
+    <string name="settings_api_key_show">Show key</string>
+    <string name="settings_api_key_note">Stored encrypted on this device.</string>
+    <string name="settings_persona_title">Tutor\'s character</string>
+    <string name="persona_friend">Cheerful friend</string>
+    <string name="persona_strict">Strict coach</string>
+    <string name="persona_playful">Playful and teasing</string>
+    <string name="persona_calm">Calm and patient</string>
+    <string name="settings_persona_hint">You can also change it by voice during a conversation: “be more strict”, “be funnier”.</string>
+    <string name="settings_car_title">In the car</string>
+    <string name="settings_auto_ready">Ask “Ready?” when the phone connects to the car</string>
+    <string name="settings_car_audio_media">Sound as music: cleaner voice, the phone\'s microphone, we take turns</string>
+    <string name="settings_car_audio_call">Sound as a phone call: the car\'s microphone, you can interrupt, the voice sounds like a call</string>
+    <string name="settings_noise_guard">Pay less attention to background noise</string>
+    <string name="settings_noise_guard_hint">Car noise and people talking nearby are taken for your answer less often. If the tutor stops hearing quiet speech, turn this off.</string>
+    <string name="settings_corrections_title">How often to correct me aloud</string>
+    <string name="settings_corrections_rare">Rarely: only what matters, the conversation is hardly interrupted</string>
+    <string name="settings_corrections_normal">Normally: about every second phrase with a mistake</string>
+    <string name="settings_corrections_often">Often: every phrase with a mistake, small ones included</string>
+    <string name="settings_corrections_hint">You can also ask by voice, in English or in your own language: “correct me more often”, “correct me less”.</string>
+    <string name="settings_translate">Repeat every tutor phrase in my native language</string>
+    <string name="settings_translate_hint">For a start, while it is hard to understand by ear. You can turn it on and off by voice: “translate everything you say”, “stop translating”.</string>
+    <string name="settings_pause">How long to wait while I think: %1$s s</string>
+    <string name="settings_pause_hint">Shorter: the tutor answers faster but may interrupt. Longer: you get time to finish your thought. You can also change it by voice: “wait longer”, “answer faster”.</string>
+    <string name="settings_profile_title">About me (the tutor uses it to choose topics)</string>
+    <string name="settings_profile_note">Sent to Gemini together with the conversation. Leave out your surname and other people\'s private data.</string>
+    <string name="settings_level_title">English level</string>
+    <string name="settings_native_title">Native language</string>
+    <string name="settings_native_note">The tutor understands words you say in it and writes the summary in it. Type its name in English: Spanish, Portuguese, Turkish…</string>
+    <string name="settings_voice_title">Tutor voice</string>
+    <string name="settings_voice_playing">Speaking…</string>
+    <string name="settings_voice_listen">Listen to this voice</string>
+    <string name="settings_voice_hint">Pick a voice in the list and tap “Listen”. Needs internet, and a VPN if Gemini is not available in your country. To keep the voice, tap “Save”.</string>
+    <string name="settings_speed_title">Tutor speaking speed</string>
+    <string name="settings_speed_note">Applies from the next session.</string>
+    <string name="settings_models_title">Models</string>
+    <string name="settings_model_live">Conversation (Live API)</string>
+    <string name="settings_model_text">Text tasks</string>
+    <string name="settings_language_title">Interface language</string>
+    <string name="settings_language_system">Same as the phone</string>
+    <string name="settings_language_note">Changes after you tap “Save”.</string>
+    <string name="voice_style_breathy">breathy</string>
+    <string name="voice_style_breezy">breezy</string>
+    <string name="voice_style_bright">bright</string>
+    <string name="voice_style_casual">casual</string>
+    <string name="voice_style_clear">clear</string>
+    <string name="voice_style_easygoing">easy-going</string>
+    <string name="voice_style_even">even</string>
+    <string name="voice_style_excitable">excitable</string>
+    <string name="voice_style_firm">firm</string>
+    <string name="voice_style_forward">forward</string>
+    <string name="voice_style_friendly">friendly</string>
+    <string name="voice_style_gentle">gentle</string>
+    <string name="voice_style_gravelly">gravelly</string>
+    <string name="voice_style_informative">informative</string>
+    <string name="voice_style_knowledgeable">knowledgeable</string>
+    <string name="voice_style_lively">lively</string>
+    <string name="voice_style_mature">mature</string>
+    <string name="voice_style_smooth">smooth</string>
+    <string name="voice_style_soft">soft</string>
+    <string name="voice_style_upbeat">upbeat</string>
+    <string name="voice_style_warm">warm</string>
+    <string name="voice_style_youthful">youthful</string>
+
+    <!-- Errors, session titles, daily usage line -->
+    <string name="err_prepare_session">Could not prepare the session: %1$s</string>
+    <string name="err_prepare_lesson">Could not prepare the lesson: %1$s</string>
+    <string name="err_audio_busy">Audio is in use by another app.</string>
+    <string name="err_server_silent">The server does not answer. Check the internet connection and the VPN.</string>
+    <string name="err_save_review">Could not save the session review and mistakes: %1$s. Try again.</string>
+    <string name="err_make_review">Could not review this session: %1$s. Try again.</string>
+    <string name="err_create_lesson">Could not create the lesson: %1$s</string>
+    <string name="err_check_level">Could not check your level: %1$s</string>
+    <string name="err_save_progress">Could not save progress: %1$s. Keep practicing to retry.</string>
+    <string name="err_quota">Gemini\'s free limit for today is used up. It resets at about %1$s.</string>
+    <string name="session_title_new_lesson">New lesson</string>
+    <string name="session_title_level_check">Level check</string>
+    <string name="session_title_mistakes">Review my mistakes</string>
+    <string name="err_location">Gemini is not available in the country the request comes from. If you use a VPN, turn it on and press ▶ again.</string>
+    <string name="err_no_address">The phone could not find Google\'s address: there is no internet or the VPN is still connecting. Check the internet and the VPN and press ▶ again.</string>
+    <string name="err_no_connection">No connection to Google. Check the internet and the VPN and press ▶ again.</string>
+    <string name="err_create_lesson_retry">Could not create the lesson: %1$s. Try again.</string>
+    <string name="err_save_settings">Could not save settings. Tap “Save” again: %1$s</string>
+    <string name="err_load_lessons">Could not load lessons: %1$s. Try again.</string>
+    <string name="err_restart_lesson">Could not restart the lesson: %1$s. Try “Restart” again from the lesson options.</string>
+    <string name="err_delete_lesson">Could not delete the lesson: %1$s. Try “Delete” again from the lesson options.</string>
+    <string name="err_load_level_history">Could not load level history: %1$s. Try again.</string>
+    <string name="err_load_reviews">Could not load session reviews: %1$s. Try again.</string>
+    <string name="usage_quota_hit">Google\'s limit for today is used up (at %1$s). It resets at %2$s. Used: %3$s, %4$d min.</string>
+    <string name="usage_none">No conversations yet today.</string>
+    <string name="usage_today">Today: %1$s, %2$d min.</string>
+    <plurals name="usage_talks">
+        <item quantity="one">%d conversation</item>
+        <item quantity="other">%d conversations</item>
+    </plurals>
+
+    <!-- Importing a file -->
+    <string name="import_pdf_needs_key">A PDF needs the Gemini key: enter it in Settings.</string>
+    <string name="import_pdf_too_big">The PDF is larger than 14 MB. Split it into parts or save it as text.</string>
+    <string name="import_old_doc">The old .doc format cannot be read. Save the file as .docx or PDF.</string>
+    <string name="import_almost_no_text">The file has almost no text. If it is a scan or pictures, save it as a PDF with text.</string>
+    <string name="import_file_too_big">The file is larger than 40 MB. Take a smaller file or a single chapter.</string>
+    <string name="import_no_access">No access to the file. Choose it again with the “Add text” button.</string>
+    <string name="import_cannot_open">The file cannot be opened.</string>
+    <string name="import_format_unknown">This format cannot be read. PDF, Word (.docx), EPUB, FB2, TXT and HTML work.</string>
+    <string name="import_format_not_here">This format cannot be read here.</string>
+    <string name="import_unzipped_too_big">The file is too large once unpacked.</string>
+    <string name="import_damaged">The file is damaged and cannot be opened.</string>
+    <string name="import_archive_no_text">This archive has no text. Word (.docx), EPUB, a presentation (.pptx) or OpenDocument (.odt) work.</string>
+    <string name="import_pdf_too_long">The PDF is too long: Gemini cannot return all of its text. Split the file into parts of 20–30 pages or save it as Word or EPUB.</string>
+    <string name="import_pdf_no_text">Could not get the text out of the PDF.</string>
+
+    <!-- Notification and the Android Auto screen -->
+    <string name="service_channel">Conversation with the tutor</string>
+    <string name="service_status_saving">Saving the results of the conversation…</string>
+    <string name="service_status_muted">Paused</string>
+    <string name="service_status_idle">Press ▶ to start</string>
+    <string name="service_status_preparing">Preparing the lesson…</string>
+    <string name="service_status_connecting">Connecting…</string>
+    <string name="service_status_reconnecting">Connection lost, reconnecting…</string>
+    <string name="service_status_listening">Listening to you</string>
+    <string name="service_status_speaking">The tutor is speaking</string>
+    <string name="service_status_paused">Waiting for the other sound to stop</string>
+    <string name="service_status_evaluating">Assessing your level…</string>
+    <string name="service_status_evaluated">Level assessed</string>
+    <string name="service_status_error">Error</string>
+    <string name="service_status_ended">Conversation ended</string>
+    <string name="service_review_words">New words:</string>
+    <string name="service_review_mistakes">Mistakes:</string>
+    <string name="service_review_next">Next:</string>
+    <string name="service_review_title">Summary: %1$s</string>
+    <string name="service_waiting_car">Waiting for the car screen…</string>
+    <string name="service_action_end">End</string>
+    <string name="service_need_key">First open Voice Tutor on the phone and enter the Gemini key in Settings.</string>
+    <string name="service_need_mic">Open Voice Tutor on the phone and allow the microphone.</string>
+    <string name="service_mic_hint">If the tutor cannot hear you: open Voice Tutor on the phone and start the conversation from there.</string>
+    <string name="car_tab_start">Start</string>
+    <string name="car_tab_own">My texts and topics</string>
+    <string name="car_tab_medical">Medicine</string>
+    <string name="car_tab_all">All lessons</string>
+    <string name="car_item_talk">Just talk</string>
+    <string name="car_item_talk_hint">The tutor will ask what to do</string>
+    <string name="car_item_continue">Continue: %1$s</string>
+    <string name="car_item_continue_hint">Your last lesson</string>
+    <string name="car_item_level">Check my level</string>
+    <string name="car_item_level_hint">About 10 minutes, no corrections</string>
+    <string name="car_item_mistakes">Review my mistakes</string>
+    <string name="car_item_mistakes_hint">A short practice</string>
+    <string name="car_item_drill">Drill</string>
+    <string name="car_item_started">In progress</string>
+    <string name="car_item_new">New</string>
 </resources>

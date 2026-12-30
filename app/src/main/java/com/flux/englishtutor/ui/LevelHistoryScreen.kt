@@ -33,7 +33,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.flux.englishtutor.R
 import com.flux.englishtutor.levelcheck.LevelCheckListing
 import java.text.DateFormat
 import java.util.Date
@@ -55,14 +57,14 @@ fun LevelHistoryScreen(
     val selected = listing?.records?.firstOrNull { it.time == selectedTime }
     val back = { if (selected != null) selectedTime = null else onBack() }
     BackHandler(onBack = back)
-    val estimateNote = "Transcript-based estimates, not pronunciation scores or certified assessments."
+    val estimateNote = stringResource(R.string.level_history_estimate_note)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (selected == null) "Level history" else "Level check result") },
+                title = { Text(stringResource(if (selected == null) R.string.common_level_history else R.string.level_history_result_title)) },
                 navigationIcon = {
                     IconButton(onClick = back) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -73,8 +75,8 @@ fun LevelHistoryScreen(
                 result = selected.result,
                 currentLevel = selected.levelBefore,
                 modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                currentLevelLabel = "Level before check",
-                focusLabel = "Focus lesson",
+                currentLevelLabel = stringResource(R.string.level_history_level_before),
+                focusLabel = stringResource(R.string.level_history_focus_lesson),
                 introduction = "${levelCheckDate(selected.time)}\n$estimateNote",
             )
         } else {
@@ -92,7 +94,7 @@ fun LevelHistoryScreen(
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(feedback, color = MaterialTheme.colorScheme.error)
-                            OutlinedButton(onClick = onRetry) { Text("Retry") }
+                            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
                         }
                     }
                 }
@@ -100,7 +102,7 @@ fun LevelHistoryScreen(
                     item { CircularProgressIndicator() }
                 } else if (listing != null && listing.records.isEmpty() && listing.warning == null) {
                     item {
-                        Text("No level checks yet. Use Check my level on Home to start a spoken check.",
+                        Text(stringResource(R.string.level_history_empty),
                             style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -111,7 +113,7 @@ fun LevelHistoryScreen(
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(levelCheckDate(record.time), style = MaterialTheme.typography.titleMedium)
-                            Text("Assessed ${record.result.level} · Previous ${record.levelBefore}",
+                            Text(stringResource(R.string.level_history_record_line, record.result.level, record.levelBefore),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.primary)
                         }

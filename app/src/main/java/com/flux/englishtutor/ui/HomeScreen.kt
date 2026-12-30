@@ -52,8 +52,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import com.flux.englishtutor.lesson.Lesson
 import com.flux.englishtutor.settings.AppSettings
 
@@ -89,31 +92,31 @@ fun HomeScreen(
     if (chooseCreation) {
         AlertDialog(
             onDismissRequest = { chooseCreation = false },
-            title = { Text("New lesson") },
+            title = { Text(stringResource(R.string.home_new_lesson)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Choose how to describe what you want to practice.")
+                    Text(stringResource(R.string.home_new_lesson_prompt))
                     Button(
                         onClick = { chooseCreation = false; onNewLessonByVoice() },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("By voice") }
+                    ) { Text(stringResource(R.string.home_by_voice)) }
                     OutlinedButton(
                         onClick = { chooseCreation = false; onNewLessonByText() },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("By text") }
+                    ) { Text(stringResource(R.string.home_by_text)) }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { chooseCreation = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { chooseCreation = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Voice Tutor", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings))
                     }
                 },
             )
@@ -123,7 +126,7 @@ fun HomeScreen(
                 ExtendedFloatingActionButton(
                     onClick = { chooseCreation = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("New lesson") },
+                    text = { Text(stringResource(R.string.home_new_lesson)) },
                 )
             }
         },
@@ -140,12 +143,12 @@ fun HomeScreen(
             item {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Level ${settings.level} · ${settings.nativeLanguage}",
+                        text = stringResource(R.string.home_level_line, settings.level, settings.nativeLanguage),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    OutlinedButton(onClick = onCheckLevel, enabled = settings.hasApiKey) { Text("Check my level") }
+                    OutlinedButton(onClick = onCheckLevel, enabled = settings.hasApiKey) { Text(stringResource(R.string.home_check_level)) }
                 }
             }
             if (usageLine != null) {
@@ -163,10 +166,10 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    OutlinedButton(onClick = onOpenLevelHistory) { Text("Level history") }
-                    OutlinedButton(onClick = onOpenMistakes) { Text("My mistakes") }
-                    OutlinedButton(onClick = onOpenWords) { Text("Мои слова") }
-                    OutlinedButton(onClick = onOpenAllReviews) { Text("Сводки") }
+                    OutlinedButton(onClick = onOpenLevelHistory) { Text(stringResource(R.string.common_level_history)) }
+                    OutlinedButton(onClick = onOpenMistakes) { Text(stringResource(R.string.common_my_mistakes)) }
+                    OutlinedButton(onClick = onOpenWords) { Text(stringResource(R.string.home_my_words)) }
+                    OutlinedButton(onClick = onOpenAllReviews) { Text(stringResource(R.string.home_reviews)) }
                 }
             }
             item {
@@ -174,8 +177,8 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Button(onClick = onAddText) { Text("Добавить текст") }
-                    OutlinedButton(onClick = onOpenSetup) { Text("Подготовка к машине") }
+                    Button(onClick = onAddText) { Text(stringResource(R.string.home_add_text)) }
+                    OutlinedButton(onClick = onOpenSetup) { Text(stringResource(R.string.home_car_setup)) }
                 }
             }
             if (!settings.hasApiKey) {
@@ -184,8 +187,7 @@ fun HomeScreen(
             if (micPermissionDenied) {
                 item {
                     Text(
-                        text = "Microphone access is required so the tutor can hear you. " +
-                            "Allow it when asked, or enable it in the system settings.",
+                        text = stringResource(R.string.home_mic_required),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -195,7 +197,7 @@ fun HomeScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(errorMessage, color = MaterialTheme.colorScheme.error)
-                        OutlinedButton(onClick = onRetryLessons) { Text("Reload lessons") }
+                        OutlinedButton(onClick = onRetryLessons) { Text(stringResource(R.string.home_reload_lessons)) }
                     }
                 }
             } else if (lessons == null) {
@@ -203,7 +205,7 @@ fun HomeScreen(
             }
             item {
                 Text(
-                    text = "Lessons",
+                    text = stringResource(R.string.home_lessons),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -244,7 +246,11 @@ private fun LessonCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lesson.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = if (lastOpened == null) "New" else "In progress · ${lastPracticed(lastOpened, now)}",
+                    text = if (lastOpened == null) {
+                        stringResource(R.string.home_lesson_new)
+                    } else {
+                        stringResource(R.string.home_lesson_in_progress, lastPracticed(lastOpened, now))
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (lastOpened == null) {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -274,16 +280,16 @@ private fun LessonMenu(
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "Lesson options")
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.home_lesson_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Session reviews") },
+                text = { Text(stringResource(R.string.common_session_reviews)) },
                 onClick = { expanded = false; onOpenReviews() },
             )
             if (canRestart) {
                 DropdownMenuItem(
-                    text = { Text("Restart") },
+                    text = { Text(stringResource(R.string.home_restart)) },
                     onClick = {
                         expanded = false
                         onRestart()
@@ -292,7 +298,7 @@ private fun LessonMenu(
             }
             if (canDelete) {
                 DropdownMenuItem(
-                    text = { Text("Delete") },
+                    text = { Text(stringResource(R.string.common_delete)) },
                     onClick = {
                         expanded = false
                         onDelete()
@@ -311,28 +317,28 @@ private fun ApiKeyMissingCard(onOpenSettings: () -> Unit) {
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Gemini API key required",
+                text = stringResource(R.string.home_api_key_required),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
             Text(
-                text = "Add your key in Settings to start a lesson.",
+                text = stringResource(R.string.home_api_key_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
-            Button(onClick = onOpenSettings) { Text("Open Settings") }
+            Button(onClick = onOpenSettings) { Text(stringResource(R.string.home_open_settings)) }
         }
     }
 }
 
-/** How long ago a lesson was last practiced, in English (independent of the system locale). */
+/** How long ago a lesson was last practiced, in the interface language (plain code, so through Texts). */
 internal fun lastPracticed(lastOpened: Long, now: Long): String {
     val hours = (now - lastOpened) / 3_600_000
     val days = hours / 24
     return when {
-        hours < 1 -> "just now"
-        days < 1 -> "$hours h ago"
-        days == 1L -> "yesterday"
-        else -> "$days days ago"
+        hours < 1 -> Texts.get(R.string.home_practiced_just_now)
+        days < 1 -> Texts.get(R.string.home_practiced_hours_ago, hours.toInt())
+        days == 1L -> Texts.get(R.string.home_practiced_yesterday)
+        else -> Texts.plural(R.plurals.home_practiced_days_ago, days.toInt())
     }
 }

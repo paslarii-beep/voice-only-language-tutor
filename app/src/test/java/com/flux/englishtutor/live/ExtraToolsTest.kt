@@ -20,10 +20,15 @@ class ExtraToolsTest {
     @Test
     fun setupMessage_declaresExtraToolsWithTheirParameters() {
         val tools = declarations(
-            LiveProtocol.setupMessage("m", "Aoede", "x", null, extraTools = listOf(LiveProtocol.END_SESSION, LiveProtocol.OPEN_LESSON)),
+            LiveProtocol.setupMessage(
+                "m", "Aoede", "x", null,
+                extraTools = listOf(LiveProtocol.CHANGE_TOPIC, LiveProtocol.OPEN_LESSON, LiveProtocol.END_SESSION),
+            ),
         )
-        assertEquals(listOf("end_session", "open_lesson"), tools.map { it.jsonObject["name"]!!.jsonPrimitive.content })
+        assertEquals(listOf("change_topic", "open_lesson", "end_session"), tools.map { it.jsonObject["name"]!!.jsonPrimitive.content })
         assertFalse("parameters" in tools[0].jsonObject)
+        // The tutor passes the learner's own words, so a request to stop is recognised in any language.
+        assertEquals("learner_words", tools[2].jsonObject["parameters"]!!.jsonObject["required"]!!.jsonArray[0].jsonPrimitive.content)
         val parameters = tools[1].jsonObject["parameters"]!!.jsonObject
         assertTrue("lesson_id" in parameters["properties"]!!.jsonObject)
         assertEquals("lesson_id", parameters["required"]!!.jsonArray[0].jsonPrimitive.content)
@@ -89,5 +94,11 @@ class ExtraToolsTest {
         )
         assertEquals("ru-RU", languageCodeOf("Russian"))
         assertEquals(null, languageCodeOf("Klingon"))
+        // Not tied to Russian: other languages, a longer name, a name written in the language itself.
+        assertEquals("es-ES", languageCodeOf(" spanish "))
+        assertEquals("pt-BR", languageCodeOf("Brazilian Portuguese"))
+        assertEquals("es-ES", languageCodeOf("Español"))
+        assertEquals("ru-RU", languageCodeOf("русский"))
+        assertEquals(null, languageCodeOf("English"))
     }
 }

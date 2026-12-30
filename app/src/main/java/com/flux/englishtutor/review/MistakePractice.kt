@@ -30,7 +30,7 @@ internal object MistakePractice {
         }
         return Prompts.fill(template, mapOf(
             "level" to settings.level,
-            "native_language" to settings.nativeLanguage,
+            "native_language" to settings.promptLanguage,
             "selected_pairs" to pairs.toString(),
         ))
     }

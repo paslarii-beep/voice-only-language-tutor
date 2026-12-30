@@ -1,5 +1,10 @@
 package com.flux.englishtutor
 
+import android.app.Activity
+import android.content.Context
+import com.flux.englishtutor.car.TutorService
+import com.flux.englishtutor.i18n.AppLanguage
+import com.flux.englishtutor.i18n.Texts
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -68,6 +73,11 @@ private const val SESSION_GONE_MS = 600L
 class MainActivity : ComponentActivity() {
     /** A file or text handed over by "Share" or "Open with", until the import screen takes it. */
     private val incoming = mutableStateOf<ImportRequest?>(null)
+
+    /** Screens are drawn in the interface language chosen in Settings (the phone's by default). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -148,7 +158,7 @@ private fun EnglishTutorApp(
         micDenied = !granted
         if (granted) screen = Screen.Conversation
     }
-    // A file to import: handed over by another app, or picked with "Добавить текст".
+    // A file to import: handed over by another app, or picked with "Add text".
     var importRequest by remember { mutableStateOf<ImportRequest?>(null) }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -199,7 +209,7 @@ private fun EnglishTutorApp(
                 try {
                     value = lessonStore.all(current.level)
                 } catch (e: IOException) {
-                    lessonLoadError = "Could not load lessons: ${e.message ?: e.javaClass.simpleName}. Try again."
+                    lessonLoadError = Texts.get(R.string.err_load_lessons, e.message ?: e.javaClass.simpleName)
                 }
             }
             // Расход дневного лимита: перечитывается при каждом возврате на главный экран.
@@ -224,7 +234,7 @@ private fun EnglishTutorApp(
                             lessonStore.save(lesson.restarted())
                             lessonsVersion++
                         } catch (e: IOException) {
-                            lessonActionError = "Could not restart the lesson: ${e.message ?: e.javaClass.simpleName}. Try Restart again from lesson options."
+                            lessonActionError = Texts.get(R.string.err_restart_lesson, e.message ?: e.javaClass.simpleName)
                         }
                     }
                 },
@@ -236,7 +246,7 @@ private fun EnglishTutorApp(
                             DocStore(context).delete(lesson.id)
                             lessonsVersion++
                         } catch (e: IOException) {
-                            lessonActionError = "Could not delete the lesson: ${e.message ?: e.javaClass.simpleName}. Try Delete again from lesson options."
+                            lessonActionError = Texts.get(R.string.err_delete_lesson, e.message ?: e.javaClass.simpleName)
                         }
                     }
                 },
@@ -294,7 +304,7 @@ private fun EnglishTutorApp(
                             Prompts.load(context, Prompts.TOPIC_PREPARATION),
                             mapOf(
                                 "level" to selectedSettings.level,
-                                "native_language" to selectedSettings.nativeLanguage,
+                                "native_language" to selectedSettings.promptLanguage,
                                 "topic" to request,
                             ),
                         )
@@ -324,7 +334,7 @@ private fun EnglishTutorApp(
                 try {
                     value = historyStore.all()
                 } catch (e: IOException) {
-                    historyError = "Could not load level history: ${e.message ?: e.javaClass.simpleName}. Try again."
+                    historyError = Texts.get(R.string.err_load_level_history, e.message ?: e.javaClass.simpleName)
                 }
             }
             LevelHistoryScreen(
@@ -344,7 +354,7 @@ private fun EnglishTutorApp(
                 try {
                     value = store.all(reviewLessonId)
                 } catch (e: IOException) {
-                    error = "Could not load session reviews: ${e.message ?: e.javaClass.simpleName}. Try again."
+                    error = Texts.get(R.string.err_load_reviews, e.message ?: e.javaClass.simpleName)
                 }
             }
             SavedReviewsScreen(
@@ -368,7 +378,16 @@ private fun EnglishTutorApp(
                 initial = current,
                 saving = saveState.saving,
                 errorMessage = saveState.errorMessage,
-                onSave = { viewModel.save(it) { screen = Screen.Home } },
+                onSave = { changed, language ->
+                    viewModel.save(changed) {
+                        screen = Screen.Home
+                        // A new interface language shows after the screens are built again.
+                        if (AppLanguage.choose(context, language)) {
+                            TutorService.languageChanged()
+                            (context as? Activity)?.recreate()
+                        }
+                    }
+                },
                 onBack = { if (!saveState.saving) screen = Screen.Home },
             )
         }

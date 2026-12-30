@@ -7,6 +7,8 @@
  */
 package com.flux.englishtutor.usage
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import android.content.Context
 import com.flux.englishtutor.lesson.replaceFile
 import kotlinx.coroutines.Dispatchers
@@ -93,16 +95,8 @@ internal fun resetClock(now: Long, zone: ZoneId = ZoneId.systemDefault()): Strin
     return next.withZoneSameInstant(zone).format(CLOCK)
 }
 
-/** «1 разговор», «3 разговора», «12 разговоров». */
-internal fun talks(n: Int): String {
-    val word = when {
-        n % 100 in 11..14 -> "разговоров"
-        n % 10 == 1 -> "разговор"
-        n % 10 in 2..4 -> "разговора"
-        else -> "разговоров"
-    }
-    return "$n $word"
-}
+/** "1 conversation", "3 conversations"; in Russian «1 разговор», «3 разговора», «12 разговоров». */
+internal fun talks(n: Int): String = Texts.plural(R.plurals.usage_talks, n)
 
 /** Строка для главного экрана. */
 fun usageLine(usage: Usage, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String {
@@ -110,8 +104,8 @@ fun usageLine(usage: Usage, now: Long = System.currentTimeMillis(), zone: ZoneId
     val hit = usage.quotaHitAt
     if (hit != null) {
         val at = Instant.ofEpochMilli(hit).atZone(zone).format(CLOCK)
-        return "Лимит Google на сегодня исчерпан (в $at). Обнулится в $reset. Потрачено: ${talks(usage.sessions)}, ${usage.seconds / 60} мин."
+        return Texts.get(R.string.usage_quota_hit, at, reset, talks(usage.sessions), usage.seconds / 60)
     }
-    if (usage.sessions == 0) return "Сегодня разговоров ещё не было."
-    return "Сегодня: ${talks(usage.sessions)}, ${usage.seconds / 60} мин."
+    if (usage.sessions == 0) return Texts.get(R.string.usage_none)
+    return Texts.get(R.string.usage_today, talks(usage.sessions), usage.seconds / 60)
 }

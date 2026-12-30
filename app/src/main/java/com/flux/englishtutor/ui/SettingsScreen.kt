@@ -52,7 +52,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.flux.englishtutor.audio.VoicePreview
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.flux.englishtutor.R
 import com.flux.englishtutor.conversation.plainError
+import com.flux.englishtutor.i18n.AppLanguage
 import com.flux.englishtutor.settings.AppSettings
 
 import java.util.Locale
@@ -66,7 +70,8 @@ import java.util.Locale
 @Composable
 fun SettingsScreen(
     initial: AppSettings,
-    onSave: (AppSettings) -> Unit,
+    /** The settings and the chosen interface language ([AppLanguage.SYSTEM] or a language tag). */
+    onSave: (AppSettings, String) -> Unit,
     onBack: () -> Unit,
     saving: Boolean = false,
     errorMessage: String? = null,
@@ -87,14 +92,16 @@ fun SettingsScreen(
     var translate by remember { mutableStateOf(initial.translate) }
     var corrections by remember { mutableStateOf(initial.corrections) }
     var noiseGuard by remember { mutableStateOf(initial.noiseGuard) }
+    val context = LocalContext.current
+    var uiLanguage by remember { mutableStateOf(AppLanguage.chosen(context)) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, enabled = !saving) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -107,7 +114,7 @@ fun SettingsScreen(
                             AppSettings(
                                 apiKey = apiKey.trim(),
                                 level = level,
-                                nativeLanguage = nativeLanguage.trim().ifEmpty { AppSettings.DEFAULT_NATIVE_LANGUAGE },
+                                nativeLanguage = nativeLanguage.trim().ifEmpty { AppSettings.phoneLanguage(AppLanguage.systemLocale(context)) },
                                 voice = voice,
                                 speakingSpeed = speakingSpeed,
                                 liveModel = liveModel.trim().ifEmpty { AppSettings.DEFAULT_LIVE_MODEL },
@@ -122,6 +129,7 @@ fun SettingsScreen(
                                 corrections = corrections,
                                 noiseGuard = noiseGuard,
                             ),
+                            uiLanguage,
                         )
                     },
                     enabled = !saving,
@@ -131,7 +139,7 @@ fun SettingsScreen(
                         .padding(16.dp)
                         .height(56.dp),
                 ) {
-                    Text(if (saving) "Saving…" else "Save")
+                    Text(stringResource(if (saving) R.string.settings_saving else R.string.settings_save))
                 }
             }
         },
@@ -148,88 +156,88 @@ fun SettingsScreen(
             if (errorMessage != null) {
                 Text(errorMessage, color = MaterialTheme.colorScheme.error)
             }
-            Section("Gemini API key") {
+            Section(stringResource(R.string.settings_api_key_title)) {
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !saving,
-                    placeholder = { Text("Paste your key") },
+                    placeholder = { Text(stringResource(R.string.settings_api_key_placeholder)) },
                     visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                     trailingIcon = {
                         IconButton(onClick = { keyVisible = !keyVisible }, enabled = !saving) {
                             Icon(
                                 imageVector = if (keyVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (keyVisible) "Hide key" else "Show key",
+                                contentDescription = stringResource(if (keyVisible) R.string.settings_api_key_hide else R.string.settings_api_key_show),
                             )
                         }
                     },
-                    supportingText = { Text("Stored encrypted on this device.") },
+                    supportingText = { Text(stringResource(R.string.settings_api_key_note)) },
                 )
             }
-            Section("Характер репетитора") {
+            Section(stringResource(R.string.settings_persona_title)) {
                 AppSettings.PERSONAS.forEach { (key, value) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = persona == key, onClick = { persona = key }, enabled = !saving)
-                        Text(value.first, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(value.first), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
                 Text(
-                    "Можно сменить и голосом прямо в разговоре: «be more strict», «be funnier».",
+                    stringResource(R.string.settings_persona_hint),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Section("В машине") {
+            Section(stringResource(R.string.settings_car_title)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = autoReady, onCheckedChange = { autoReady = it }, enabled = !saving)
-                    Text("  Спрашивать «Ready?» при подключении к машине", style = MaterialTheme.typography.bodyLarge)
+                    Text("  " + stringResource(R.string.settings_auto_ready), style = MaterialTheme.typography.bodyLarge)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_MEDIA, onClick = { carAudio = AppSettings.CAR_AUDIO_MEDIA }, enabled = !saving)
-                    Text("Звук как музыка: голос чище, микрофон телефона, говорим по очереди", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.settings_car_audio_media), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = carAudio == AppSettings.CAR_AUDIO_CALL, onClick = { carAudio = AppSettings.CAR_AUDIO_CALL }, enabled = !saving)
-                    Text("Звук как звонок: микрофон машины, можно перебивать, голос как по телефону", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.settings_car_audio_call), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = noiseGuard, onCheckedChange = { noiseGuard = it }, enabled = !saving)
-                    Text("  Меньше реагировать на посторонний шум", style = MaterialTheme.typography.bodyLarge)
+                    Text("  " + stringResource(R.string.settings_noise_guard), style = MaterialTheme.typography.bodyLarge)
                 }
                 Text(
-                    "Шум машины и разговоры рядом реже принимаются за ваш ответ. Если репетитор перестал слышать тихую речь, выключите.",
+                    stringResource(R.string.settings_noise_guard_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Как часто поправлять меня вслух", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.settings_corrections_title), style = MaterialTheme.typography.bodyLarge)
                 listOf(
-                    AppSettings.CORRECTIONS_RARE to "Редко: только важное, разговор почти не прерывается",
-                    AppSettings.CORRECTIONS_NORMAL to "Обычно: примерно каждую вторую фразу с ошибкой",
-                    AppSettings.CORRECTIONS_OFTEN to "Часто: каждую фразу с ошибкой, включая мелочи",
+                    AppSettings.CORRECTIONS_RARE to R.string.settings_corrections_rare,
+                    AppSettings.CORRECTIONS_NORMAL to R.string.settings_corrections_normal,
+                    AppSettings.CORRECTIONS_OFTEN to R.string.settings_corrections_often,
                 ).forEach { (key, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = corrections == key, onClick = { corrections = key }, enabled = !saving)
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Text(
-                    "Можно голосом: «поправляй меня чаще», «поправляй реже».",
+                    stringResource(R.string.settings_corrections_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = translate, onCheckedChange = { translate = it }, enabled = !saving)
-                    Text("  Повторять каждую фразу репетитора по-русски", style = MaterialTheme.typography.bodyLarge)
+                    Text("  " + stringResource(R.string.settings_translate), style = MaterialTheme.typography.bodyLarge)
                 }
                 Text(
-                    "Для начала, пока трудно понимать на слух. Можно включать и выключать голосом: «переводи свои фразы», «хватит переводить».",
+                    stringResource(R.string.settings_translate_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Сколько ждать, пока я думаю над фразой: ${"%.1f".format(pauseMs / 1000f)} с",
+                    stringResource(R.string.settings_pause, "%.1f".format(pauseMs / 1000f)),
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Slider(
@@ -240,22 +248,22 @@ fun SettingsScreen(
                     enabled = !saving,
                 )
                 Text(
-                    "Меньше — отвечает быстрее, но может перебить. Больше — даёт додумать. Можно менять и голосом: «жди дольше», «отвечай быстрее».",
+                    stringResource(R.string.settings_pause_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Section("О себе (репетитор учитывает это в темах)") {
+            Section(stringResource(R.string.settings_profile_title)) {
                 OutlinedTextField(
                     value = profile,
                     onValueChange = { profile = it },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !saving,
                     minLines = 2,
-                    supportingText = { Text("Отправляется в Gemini вместе с разговором. Без фамилии и без данных пациентов.") },
+                    supportingText = { Text(stringResource(R.string.settings_profile_note)) },
                 )
             }
-            Section("English level") {
+            Section(stringResource(R.string.settings_level_title)) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     AppSettings.LEVELS.forEachIndexed { index, option ->
                         SegmentedButton(
@@ -269,17 +277,17 @@ fun SettingsScreen(
                     }
                 }
             }
-            Section("Native language") {
+            Section(stringResource(R.string.settings_native_title)) {
                 OutlinedTextField(
                     value = nativeLanguage,
                     onValueChange = { nativeLanguage = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !saving,
-                    supportingText = { Text("Used for topic requests and single-expression translations.") },
+                    supportingText = { Text(stringResource(R.string.settings_native_note)) },
                 )
             }
-            Section("Tutor voice") {
+            Section(stringResource(R.string.settings_voice_title)) {
                 VoicePicker(selected = voice, onSelect = { voice = it }, enabled = !saving)
                 // Образец голоса: одна фраза через Gemini, чтобы выбрать на слух.
                 val preview = remember { VoicePreview() }
@@ -298,15 +306,15 @@ fun SettingsScreen(
                         }
                     },
                     enabled = !saving && !previewing && apiKey.isNotBlank(),
-                ) { Text(if (previewing) "Говорит…" else "Послушать этот голос") }
+                ) { Text(stringResource(if (previewing) R.string.settings_voice_playing else R.string.settings_voice_listen)) }
                 previewError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text(
-                    "Выбери голос в списке и нажми «Послушать». Нужен интернет и VPN. Чтобы голос остался, нажми Save.",
+                    stringResource(R.string.settings_voice_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Section("Tutor speaking speed") {
+            Section(stringResource(R.string.settings_speed_title)) {
                 Text(String.format(Locale.US, "%.2f×", speakingSpeed), style = MaterialTheme.typography.bodyLarge)
                 Slider(
                     value = speakingSpeed,
@@ -316,19 +324,19 @@ fun SettingsScreen(
                     steps = 5,
                 )
                 Text(
-                    "Applies from the next session.",
+                    stringResource(R.string.settings_speed_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Section("Models") {
+            Section(stringResource(R.string.settings_models_title)) {
                 OutlinedTextField(
                     value = liveModel,
                     onValueChange = { liveModel = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !saving,
-                    label = { Text("Conversation (Live API)") },
+                    label = { Text(stringResource(R.string.settings_model_live)) },
                 )
                 OutlinedTextField(
                     value = textModel,
@@ -336,7 +344,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !saving,
-                    label = { Text("Text tasks") },
+                    label = { Text(stringResource(R.string.settings_model_text)) },
+                )
+            }
+            Section(stringResource(R.string.settings_language_title)) {
+                LanguagePicker(selected = uiLanguage, onSelect = { uiLanguage = it }, enabled = !saving)
+                Text(
+                    stringResource(R.string.settings_language_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -368,9 +384,40 @@ private fun VoicePicker(selected: String, onSelect: (String) -> Unit, enabled: B
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             AppSettings.VOICES.forEach { name ->
                 DropdownMenuItem(
-                    text = { Text(AppSettings.VOICE_STYLES[name]?.let { "$name — $it" } ?: name) },
+                    text = { Text(AppSettings.VOICE_STYLES[name]?.let { "$name — ${stringResource(it)}" } ?: name) },
                     onClick = {
                         onSelect(name)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** The interface language: "same as the phone" or one of the languages that have a translation. */
+@Composable
+private fun LanguagePicker(selected: String, onSelect: (String) -> Unit, enabled: Boolean) {
+    var expanded by remember { mutableStateOf(false) }
+    val system = stringResource(R.string.settings_language_system)
+    fun label(tag: String) = if (tag == AppLanguage.SYSTEM) system else AppLanguage.displayName(tag)
+    Box {
+        OutlinedButton(
+            onClick = { expanded = true },
+            enabled = enabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+        ) {
+            Text(label(selected), modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            (listOf(AppLanguage.SYSTEM) + AppLanguage.available).forEach { tag ->
+                DropdownMenuItem(
+                    text = { Text(label(tag)) },
+                    onClick = {
+                        onSelect(tag)
                         expanded = false
                     },
                 )

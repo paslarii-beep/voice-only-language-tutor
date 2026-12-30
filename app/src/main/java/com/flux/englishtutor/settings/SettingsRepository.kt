@@ -1,5 +1,6 @@
 package com.flux.englishtutor.settings
 
+import com.flux.englishtutor.i18n.AppLanguage
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -18,7 +19,8 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
  */
 class SettingsRepository(context: Context) {
 
-    private val dataStore = context.applicationContext.dataStore
+    private val appContext = context.applicationContext
+    private val dataStore = appContext.dataStore
     private val cipher = ApiKeyCipher()
 
     val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -27,7 +29,9 @@ class SettingsRepository(context: Context) {
             // so the user is asked to enter it again instead of the app failing.
             apiKey = prefs[API_KEY]?.let { runCatching { cipher.decrypt(it) }.getOrNull() }.orEmpty(),
             level = prefs[LEVEL] ?: AppSettings.DEFAULT_LEVEL,
-            nativeLanguage = prefs[NATIVE_LANGUAGE] ?: AppSettings.DEFAULT_NATIVE_LANGUAGE,
+            // Until the learner sets it, the native language is the phone's language.
+            nativeLanguage = prefs[NATIVE_LANGUAGE]?.takeIf { it.isNotBlank() }
+                ?: AppSettings.phoneLanguage(AppLanguage.systemLocale(appContext)),
             voice = prefs[VOICE] ?: AppSettings.DEFAULT_VOICE,
             liveModel = prefs[LIVE_MODEL] ?: AppSettings.DEFAULT_LIVE_MODEL,
             textModel = prefs[TEXT_MODEL] ?: AppSettings.DEFAULT_TEXT_MODEL,

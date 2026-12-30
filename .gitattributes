@@ -1,0 +1,8 @@
+# Text files use LF everywhere: the prompts are read as they are, and tests compare them line by line.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.ttf binary
+*.jpg binary
+*.png binary
+*.webp binary

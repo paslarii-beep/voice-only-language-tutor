@@ -6,6 +6,8 @@
  */
 package com.flux.englishtutor.prompt
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import com.flux.englishtutor.review.ReviewProtocol
 import com.flux.englishtutor.review.ReviewResult
 import com.flux.englishtutor.review.ReviewSource
@@ -54,9 +56,9 @@ class TopicPreparer {
             .build()
         val body = slowHttp.newCall(request).awaitBody()
         if (TopicProtocol.cutShort(body)) {
-            throw IOException("PDF слишком длинный: Gemini не успевает выдать весь текст. Разделите файл на части по 20–30 страниц или сохраните его как Word или EPUB.")
+            throw IOException(Texts.get(R.string.import_pdf_too_long))
         }
-        return TopicProtocol.parseText(body) ?: throw IOException("Из PDF не удалось получить текст.")
+        return TopicProtocol.parseText(body) ?: throw IOException(Texts.get(R.string.import_pdf_no_text))
     }
 
     /** The successful response body; cancellation also ends the underlying request. */

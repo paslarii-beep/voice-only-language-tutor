@@ -11,6 +11,8 @@
  */
 package com.flux.englishtutor.car
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import android.Manifest
 import android.app.ActivityManager
 import android.app.Notification
@@ -80,9 +82,8 @@ class TutorService : MediaBrowserServiceCompat() {
 
     override fun onCreate() {
         super.onCreate()
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Разговор с репетитором", NotificationManager.IMPORTANCE_LOW),
-        )
+        running = this
+        nameChannel()
         session = MediaSessionCompat(this, "EnglishTutor").apply {
             setCallback(callback)
             setSessionActivity(
@@ -122,7 +123,22 @@ class TutorService : MediaBrowserServiceCompat() {
         return START_NOT_STICKY
     }
 
+    /** The channel's name is shown in the phone's notification settings; creating it again renames it. */
+    private fun nameChannel() {
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, Texts.get(R.string.service_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+    }
+
+    /** The interface language changed while the service is alive: redraw everything that carries text. */
+    private fun retext() {
+        nameChannel()
+        render(shown())
+        listOf(ROOT, TAB_START, TAB_OWN, TAB_MEDICAL, TAB_ALL).forEach { notifyChildrenChanged(it) }
+    }
+
     override fun onDestroy() {
+        if (running === this) running = null
         engine.onMicBlocked = null
         engine.onReviewSaved = null
         scope.cancel()
@@ -161,7 +177,7 @@ class TutorService : MediaBrowserServiceCompat() {
         session.setPlaybackState(builder.build())
         session.setMetadata(
             MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, shown.title ?: "Voice Tutor")
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, shown.title ?: Texts.get(R.string.app_name))
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, statusLabel(shown))
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1)
                 .build(),
@@ -174,20 +190,20 @@ class TutorService : MediaBrowserServiceCompat() {
     }
 
     private fun statusLabel(shown: Shown): String = when {
-        shown.busy || shown.reviewing -> "Сохраняю итоги разговора…"
-        shown.muted -> "Пауза"
+        shown.busy || shown.reviewing -> Texts.get(R.string.service_status_saving)
+        shown.muted -> Texts.get(R.string.service_status_muted)
         else -> when (shown.status) {
-            SessionStatus.Idle -> "Нажмите ▶, чтобы начать"
-            SessionStatus.Preparing -> "Готовлю занятие…"
-            SessionStatus.Connecting -> "Соединяюсь…"
-            SessionStatus.Reconnecting -> "Связь пропала, соединяюсь снова…"
-            SessionStatus.Listening -> "Слушаю вас"
-            SessionStatus.Speaking -> "Говорит репетитор"
-            SessionStatus.Paused -> "Жду, пока замолчит другой звук"
-            SessionStatus.Evaluating -> "Оцениваю уровень…"
-            SessionStatus.Evaluated -> "Уровень определён"
-            SessionStatus.Error -> shown.error ?: "Ошибка"
-            SessionStatus.Ended -> "Разговор окончен"
+            SessionStatus.Idle -> Texts.get(R.string.service_status_idle)
+            SessionStatus.Preparing -> Texts.get(R.string.service_status_preparing)
+            SessionStatus.Connecting -> Texts.get(R.string.service_status_connecting)
+            SessionStatus.Reconnecting -> Texts.get(R.string.service_status_reconnecting)
+            SessionStatus.Listening -> Texts.get(R.string.service_status_listening)
+            SessionStatus.Speaking -> Texts.get(R.string.service_status_speaking)
+            SessionStatus.Paused -> Texts.get(R.string.service_status_paused)
+            SessionStatus.Evaluating -> Texts.get(R.string.service_status_evaluating)
+            SessionStatus.Evaluated -> Texts.get(R.string.service_status_evaluated)
+            SessionStatus.Error -> shown.error ?: Texts.get(R.string.service_status_error)
+            SessionStatus.Ended -> Texts.get(R.string.service_status_ended)
         }
     }
 
@@ -196,18 +212,18 @@ class TutorService : MediaBrowserServiceCompat() {
         val text = buildString {
             append(review.result.summary)
             if (review.result.vocabulary.isNotEmpty()) {
-                append("\n\nНовые слова: ")
+                append("\n\n").append(Texts.get(R.string.service_review_words)).append(" ")
                 append(review.result.vocabulary.joinToString("; ") { "${it.english} — ${it.native}" })
             }
             if (review.result.corrections.isNotEmpty()) {
-                append("\n\nОшибки: ")
+                append("\n\n").append(Texts.get(R.string.service_review_mistakes)).append(" ")
                 append(review.result.corrections.joinToString("; ") { "${it.original} → ${it.corrected}" })
             }
-            append("\n\nДальше: ").append(review.result.objective)
+            append("\n\n").append(Texts.get(R.string.service_review_next)).append(" ").append(review.result.objective)
         }
         val note = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Итог: ${review.source.lessonTitle}")
+            .setContentTitle(Texts.get(R.string.service_review_title, review.source.lessonTitle))
             .setContentText(review.result.summary)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(session.controller.sessionActivity)
@@ -223,12 +239,12 @@ class TutorService : MediaBrowserServiceCompat() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(shown.title ?: "Voice Tutor")
-            .setContentText(if (carWait?.isActive == true && shown.status == SessionStatus.Idle) "Жду экран машины…" else statusLabel(shown))
+            .setContentTitle(shown.title ?: Texts.get(R.string.app_name))
+            .setContentText(if (carWait?.isActive == true && shown.status == SessionStatus.Idle) Texts.get(R.string.service_waiting_car) else statusLabel(shown))
             .setContentIntent(session.controller.sessionActivity)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, "Закончить", stop)
+            .addAction(0, Texts.get(R.string.service_action_end), stop)
             .build()
     }
 
@@ -313,8 +329,8 @@ class TutorService : MediaBrowserServiceCompat() {
             try {
                 val settings = settingsRepository.settings.first()
                 when {
-                    !settings.hasApiKey -> fail("Сначала откройте Voice Tutor на телефоне и введите ключ Gemini в настройках.")
-                    !micGranted() -> fail("Откройте Voice Tutor на телефоне и разрешите микрофон.")
+                    !settings.hasApiKey -> fail(Texts.get(R.string.service_need_key))
+                    !micGranted() -> fail(Texts.get(R.string.service_need_mic))
                     else -> {
                         if (engine.state.value.status != SessionStatus.Idle) engine.finish()
                         broughtToFront = false
@@ -403,7 +419,7 @@ class TutorService : MediaBrowserServiceCompat() {
         if (broughtToFront) {
             // Not ended here: if it was only a silent start, the session goes on; if the microphone
             // really is withheld, nobody answers and the silence watchdog ends the session.
-            fail("Если репетитор вас не слышит: откройте Voice Tutor на телефоне и начните разговор оттуда.")
+            fail(Texts.get(R.string.service_mic_hint))
             return
         }
         broughtToFront = true
@@ -454,23 +470,23 @@ class TutorService : MediaBrowserServiceCompat() {
     private suspend fun children(parentId: String): List<MediaItem> {
         if (parentId == ROOT) {
             return listOf(
-                folder(TAB_START, "Начать"), folder(TAB_OWN, "Мои тексты и темы"),
-                folder(TAB_MEDICAL, "Медицина"), folder(TAB_ALL, "Все занятия"),
+                folder(TAB_START, Texts.get(R.string.car_tab_start)), folder(TAB_OWN, Texts.get(R.string.car_tab_own)),
+                folder(TAB_MEDICAL, Texts.get(R.string.car_tab_medical)), folder(TAB_ALL, Texts.get(R.string.car_tab_all)),
             )
         }
         val settings = settingsRepository.settings.first()
         val lessons = lessonStore.all(settings.level).lessons
         return when (parentId) {
             TAB_START -> buildList {
-                add(playable(ID_HUB, "Поговорить", "Репетитор спросит, чем заняться"))
+                add(playable(ID_HUB, Texts.get(R.string.car_item_talk), Texts.get(R.string.car_item_talk_hint)))
                 lessons.filter { it.lastOpened != null }.maxByOrNull { it.lastOpened ?: 0 }?.let {
-                    add(playable(ID_CONTINUE, "Продолжить: ${it.title}", "Последнее занятие"))
+                    add(playable(ID_CONTINUE, Texts.get(R.string.car_item_continue, it.title), Texts.get(R.string.car_item_continue_hint)))
                 }
-                add(playable(ID_LEVEL, "Проверить уровень", "Около 10 минут, без исправлений"))
-                add(playable(ID_MISTAKES, "Повторить мои ошибки", "Короткая тренировка"))
-                lessons.filter { it.category == "drills" }.forEach { add(playable(LESSON_PREFIX + it.id, it.title, "Упражнение")) }
+                add(playable(ID_LEVEL, Texts.get(R.string.car_item_level), Texts.get(R.string.car_item_level_hint)))
+                add(playable(ID_MISTAKES, Texts.get(R.string.car_item_mistakes), Texts.get(R.string.car_item_mistakes_hint)))
+                lessons.filter { it.category == "drills" }.forEach { add(playable(LESSON_PREFIX + it.id, it.title, Texts.get(R.string.car_item_drill))) }
             }
-            TAB_OWN -> lessons.filter { it.custom }.sortedByDescending { it.id }.map { playable(LESSON_PREFIX + it.id, it.title, if (it.lastOpened != null) "Начато" else "Новое") }
+            TAB_OWN -> lessons.filter { it.custom }.sortedByDescending { it.id }.map { playable(LESSON_PREFIX + it.id, it.title, if (it.lastOpened != null) Texts.get(R.string.car_item_started) else Texts.get(R.string.car_item_new)) }
             TAB_MEDICAL -> lessons.filter { it.category == "medical" }.map { playable(LESSON_PREFIX + it.id, it.title, null) }
             TAB_ALL -> lessons.filter { !it.custom && it.category != "medical" && it.category != "drills" }.map { playable(LESSON_PREFIX + it.id, it.title, null) }
             else -> emptyList()
@@ -486,6 +502,15 @@ class TutorService : MediaBrowserServiceCompat() {
     )
 
     companion object {
+        /** The live service, if any, so that a change of the interface language reaches its texts. */
+        @Volatile
+        private var running: TutorService? = null
+
+        /** Called on the main thread after the interface language has changed. */
+        fun languageChanged() {
+            running?.retext()
+        }
+
         private const val TAG = "TutorService"
         private const val CHANNEL = "session"
         private const val NOTIFICATION = 1

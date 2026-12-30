@@ -17,7 +17,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.flux.englishtutor.R
 import com.flux.englishtutor.review.ReviewEndState
 import com.flux.englishtutor.review.ReviewListing
 import com.flux.englishtutor.review.SessionReview
@@ -34,32 +37,32 @@ fun LessonReviewEnd(state: ReviewEndState, onGenerate: () -> Unit, onLeave: () -
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Review your session", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.review_end_title), style = MaterialTheme.typography.headlineMedium)
         Text(state.source.lessonTitle, style = MaterialTheme.typography.titleLarge)
-        Text("Your session is reviewed automatically: corrections worth keeping are saved to My mistakes, with a next practice goal.",
+        Text(stringResource(R.string.review_end_intro),
             style = MaterialTheme.typography.bodyLarge)
         if (!state.source.hasLearnerSpeech) {
-            Text("No learner speech was captured, so there is nothing to review.")
+            Text(stringResource(R.string.review_no_speech))
         }
         state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (state.working) {
             CircularProgressIndicator()
-            Text("Reviewing your session and saving your mistakes…")
+            Text(stringResource(R.string.review_working))
         }
         val record = state.record
         if (record != null) {
-            Text("Review saved", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.review_saved), style = MaterialTheme.typography.titleMedium)
             val count = record.result.corrections.size
-            Text(if (count == 1) "1 correction saved to My mistakes." else "$count corrections saved to My mistakes.")
+            Text(pluralStringResource(R.plurals.review_corrections_saved, count, count))
             SessionReviewContent(record)
         } else if (state.errorMessage != null) {
             Button(
                 onClick = onGenerate,
                 enabled = !state.working,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Try again") }
+            ) { Text(stringResource(R.string.review_try_again)) }
         }
-        OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) { Text("Back to Home") }
+        OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.review_back_home)) }
     }
 }
 
@@ -71,24 +74,24 @@ fun LessonReviewEnd(state: ReviewEndState, onGenerate: () -> Unit, onLeave: () -
 internal fun SessionReviewContent(record: SessionReview) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(reviewDate(record.time), style = MaterialTheme.typography.labelLarge)
-        Text("Based on the session transcript, not a pronunciation assessment.",
+        Text(stringResource(R.string.review_transcript_note),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(record.result.summary, style = MaterialTheme.typography.bodyLarge)
-        Text("Next practice goal", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.review_next_goal), style = MaterialTheme.typography.titleMedium)
         Text(record.result.objective, style = MaterialTheme.typography.bodyLarge)
         if (record.result.vocabulary.isNotEmpty()) {
-            Text("New words", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.review_new_words), style = MaterialTheme.typography.titleMedium)
             record.result.vocabulary.forEach { word ->
                 Text("${word.english} — ${word.native}", style = MaterialTheme.typography.bodyLarge)
             }
         }
-        if (record.result.corrections.isEmpty()) Text("No supported grammar or vocabulary corrections to show.")
+        if (record.result.corrections.isEmpty()) Text(stringResource(R.string.review_no_corrections))
         record.result.corrections.forEach { correction ->
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("You said · Turn ${correction.learnerTurn}", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.review_you_said_turn, correction.learnerTurn), style = MaterialTheme.typography.labelLarge)
                     Text(correction.original, style = MaterialTheme.typography.bodyLarge)
-                    Text("Tutor's correction · Turn ${correction.tutorTurn}", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.review_tutor_correction_turn, correction.tutorTurn), style = MaterialTheme.typography.labelLarge)
                     Text(correction.corrected, style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -114,10 +117,10 @@ fun SavedReviewsScreen(
     BackHandler(onBack = back)
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(if (selected == null) "Session reviews" else "Session review") },
+            title = { Text(stringResource(if (selected == null) R.string.common_session_reviews else R.string.review_title_single)) },
             navigationIcon = {
                 IconButton(onClick = back) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
         )
@@ -139,11 +142,11 @@ fun SavedReviewsScreen(
                 val feedback = errorMessage ?: listing?.warning
                 if (feedback != null) item {
                     Text(feedback, color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = onRetry) { Text("Retry") }
+                    OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
                 }
                 if (listing == null && errorMessage == null) item { CircularProgressIndicator() }
                 if (listing != null && listing.records.isEmpty() && listing.warning == null) item {
-                    Text("No saved reviews yet. A review is created automatically when you choose End in a lesson.")
+                    Text(stringResource(R.string.review_empty))
                 }
                 items(listing?.records.orEmpty(), key = { it.id }) { record ->
                     ElevatedCard(onClick = { selectedId = record.id }, modifier = Modifier.fillMaxWidth()) {

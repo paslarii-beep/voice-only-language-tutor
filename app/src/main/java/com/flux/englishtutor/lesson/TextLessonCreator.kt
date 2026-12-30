@@ -6,6 +6,8 @@
  */
 package com.flux.englishtutor.lesson
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import com.flux.englishtutor.prompt.PreparedTopic
 import com.flux.englishtutor.settings.AppSettings
 import java.io.IOException
@@ -50,7 +52,7 @@ class TextLessonCreator(
             return lesson
         } catch (e: IOException) {
             _state.value = TextLessonState(
-                errorMessage = "Could not create the lesson: ${e.message ?: e.javaClass.simpleName}. Try again.",
+                errorMessage = Texts.get(R.string.err_create_lesson_retry, e.message ?: e.javaClass.simpleName),
             )
             return null
         } finally {

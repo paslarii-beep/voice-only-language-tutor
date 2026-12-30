@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Home, lesson lists, level history, mistakes, session reviews -->
+    <!-- Общие для нескольких экранов -->
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_level_history">История уровня</string>
+    <string name="common_my_mistakes">Мои ошибки</string>
+    <string name="common_session_reviews">Сводки занятий</string>
+    <string name="common_you_said">Твоя фраза</string>
+    <string name="common_tutor_correction">Исправление репетитора</string>
+
+    <!-- Главный экран -->
+    <string name="home_new_lesson">Новое занятие</string>
+    <string name="home_new_lesson_prompt">Выбери, как рассказать, что хочешь потренировать.</string>
+    <string name="home_by_voice">Голосом</string>
+    <string name="home_by_text">Текстом</string>
+    <string name="home_settings">Настройки</string>
+    <!-- %1$s: уровень CEFR, %2$s: родной язык, как он записан в настройках -->
+    <string name="home_level_line">Уровень %1$s · %2$s</string>
+    <string name="home_check_level">Проверить уровень</string>
+    <string name="home_my_words">Мои слова</string>
+    <string name="home_reviews">Сводки</string>
+    <string name="home_add_text">Добавить текст</string>
+    <string name="home_car_setup">Подготовка к машине</string>
+    <string name="home_mic_required">Нужен доступ к микрофону, чтобы репетитор тебя слышал. Разреши его, когда появится запрос, или включи в настройках телефона.</string>
+    <string name="home_reload_lessons">Загрузить занятия заново</string>
+    <string name="home_lessons">Занятия</string>
+    <string name="home_lesson_new">Новое</string>
+    <!-- %1$s: как давно, один из текстов home_practiced_… -->
+    <string name="home_lesson_in_progress">В процессе · %1$s</string>
+    <string name="home_lesson_options">Действия с занятием</string>
+    <string name="home_restart">Начать заново</string>
+    <string name="home_api_key_required">Нужен ключ Gemini API</string>
+    <string name="home_api_key_hint">Добавь ключ в настройках, чтобы начать занятие.</string>
+    <string name="home_open_settings">Открыть настройки</string>
+    <string name="home_practiced_just_now">только что</string>
+    <string name="home_practiced_hours_ago">%1$d ч назад</string>
+    <string name="home_practiced_yesterday">вчера</string>
+    <plurals name="home_practiced_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+
+    <!-- Новое занятие текстом -->
+    <string name="text_lesson_title">Новое занятие текстом</string>
+    <string name="text_lesson_heading">Что хочешь потренировать?</string>
+    <!-- %1$s: родной язык, как он записан в настройках -->
+    <string name="text_lesson_hint">Пиши на английском или на родном языке (%1$s). Репетитор будет говорить по-английски.</string>
+    <string name="text_lesson_request_label">Описание занятия</string>
+    <string name="text_lesson_request_placeholder">Например: заселение в кемпинг</string>
+    <string name="text_lesson_preparing">Готовлю занятие…</string>
+    <string name="text_lesson_create">Создать занятие</string>
+
+    <!-- История уровня -->
+    <string name="level_history_estimate_note">Оценки сделаны по расшифровке речи: это не оценка произношения и не официальная аттестация.</string>
+    <string name="level_history_result_title">Результат проверки уровня</string>
+    <string name="level_history_level_before">Уровень до проверки</string>
+    <string name="level_history_focus_lesson">Занятие для отработки</string>
+    <string name="level_history_empty">Проверок уровня пока нет. Нажми «Проверить уровень» на главном экране, чтобы пройти устную проверку.</string>
+    <!-- %1$s: оценённый уровень CEFR, %2$s: уровень до проверки -->
+    <string name="level_history_record_line">Оценка: %1$s · Было: %2$s</string>
+
+    <!-- Мои ошибки -->
+    <!-- %1$s: техническая причина -->
+    <string name="mistakes_load_error">Не удалось загрузить сохранённые ошибки: %1$s. Попробуй ещё раз.</string>
+    <string name="mistakes_intro">Исправления сохраняются автоматически в конце занятий. «Встречалась» показывает, в скольких сводках занятий была ошибка, а не число попыток повторения.</string>
+    <!-- %1$d: сколько исправлений выбрано, 0–5 -->
+    <string name="mistakes_choose">Выбери от 1 до 5 исправлений для голосовой тренировки. Выбрано: %1$d из 5.</string>
+    <string name="mistakes_api_key_hint">Добавь ключ API в настройках, чтобы начать голосовую тренировку.</string>
+    <string name="mistakes_mic_needed">Для голосовой тренировки нужен доступ к микрофону. Попробуй ещё раз и разреши его.</string>
+    <string name="mistakes_review_button">Отработать мои ошибки</string>
+    <string name="mistakes_empty">Сохранённых ошибок пока нет. Когда ты заканчиваешь занятие, важные исправления сохраняются сюда автоматически.</string>
+    <string name="mistakes_occurrences">Встречалась: %1$d</string>
+    <!-- Подпись флажка для экранного диктора. %1$s: исправленная фраза -->
+    <string name="mistakes_select_description">Выбрать исправление: %1$s</string>
+    <string name="mistakes_select_for_practice">Выбрать для голосовой тренировки</string>
+    <!-- %1$s: техническая причина -->
+    <string name="mistakes_delete_error">Не удалось удалить эту ошибку: %1$s. Нажми «Удалить» ещё раз.</string>
+    <string name="mistakes_deleting">Удаляю…</string>
+
+    <!-- Сводки занятий -->
+    <string name="review_end_title">Разбор занятия</string>
+    <string name="review_end_intro">Занятие разбирается автоматически: важные исправления сохраняются в «Мои ошибки», а ещё ты получаешь цель на следующую тренировку.</string>
+    <string name="review_no_speech">Твоя речь не записалась, так что разбирать нечего.</string>
+    <string name="review_working">Разбираю занятие и сохраняю ошибки…</string>
+    <string name="review_saved">Сводка сохранена</string>
+    <plurals name="review_corrections_saved">
+        <item quantity="one">В «Мои ошибки» сохранено %1$d исправление.</item>
+        <item quantity="few">В «Мои ошибки» сохранено %1$d исправления.</item>
+        <item quantity="many">В «Мои ошибки» сохранено %1$d исправлений.</item>
+        <item quantity="other">В «Мои ошибки» сохранено %1$d исправления.</item>
+    </plurals>
+    <string name="review_try_again">Попробовать ещё раз</string>
+    <string name="review_back_home">На главную</string>
+    <string name="review_transcript_note">Составлено по расшифровке занятия; произношение не оценивается.</string>
+    <string name="review_next_goal">Цель на следующую тренировку</string>
+    <string name="review_new_words">Новые слова</string>
+    <string name="review_no_corrections">Подтверждённых исправлений по грамматике и лексике нет.</string>
+    <!-- %1$d: номер реплики в занятии -->
+    <string name="review_you_said_turn">Твоя фраза · реплика %1$d</string>
+    <string name="review_tutor_correction_turn">Исправление репетитора · реплика %1$d</string>
+    <string name="review_title_single">Сводка занятия</string>
+    <string name="review_empty">Сохранённых сводок пока нет. Сводка создаётся автоматически, когда ты заканчиваешь занятие.</string>
+
+    <!-- Conversation screen, adding a text, saved words, car setup -->
+    <!-- Conversation screen: status line -->
+    <string name="conv_status_preparing">Готовлю занятие…</string>
+    <string name="conv_status_connecting">Подключаюсь…</string>
+    <string name="conv_status_muted">Микрофон выключен</string>
+    <string name="conv_status_listening">Слушаю…</string>
+    <string name="conv_status_speaking">Говорит репетитор</string>
+    <string name="conv_status_paused">Пауза — звук прерван</string>
+    <string name="conv_status_reconnecting">Переподключаюсь…</string>
+    <string name="conv_status_evaluating">Оцениваю твой уровень…</string>
+    <string name="conv_status_evaluated">Проверка уровня завершена</string>
+    <string name="conv_status_ended">Разговор закончен</string>
+
+    <!-- Conversation screen: controls -->
+    <string name="conv_back_to_home">На главную</string>
+    <string name="conv_common_retry">Повторить</string>
+    <string name="conv_unmute">Включить микрофон</string>
+    <string name="conv_mute">Выключить микрофон</string>
+    <string name="conv_end_session">Закончить разговор</string>
+
+    <!-- Conversation screen: level check result -->
+    <string name="conv_level_in_settings">Уровень в настройках</string>
+    <string name="conv_added_to_home">Добавлено на главную</string>
+    <string name="conv_your_level">Твой уровень: %1$s</string>
+    <string name="conv_strengths">Сильные стороны</string>
+    <string name="conv_to_work_on">Над чем поработать</string>
+    <string name="conv_keep_level">Оставить %1$s</string>
+    <string name="conv_apply_level">Применить %1$s</string>
+
+    <!-- Conversation screen: transcript -->
+    <string name="conv_transcript_empty">Здесь появится разговор.</string>
+    <string name="conv_scroll_to_latest">К последнему сообщению</string>
+
+
+    <!-- Adding a text as lessons -->
+    <string name="add_text_title">Новый текст</string>
+    <string name="add_text_shared_title">Текст из другого приложения</string>
+    <string name="add_text_read_error">Не получилось прочитать файл.</string>
+    <string name="add_text_reading">Читаю файл… PDF читается через Gemini, это может занять до пары минут.</string>
+    <string name="add_text_done_single">Готово. Текст добавлен как занятие «%1$s».</string>
+    <plurals name="add_text_done_parts">
+        <item quantity="one">Готово. Текст длинный, поэтому разбит на %1$d часть. Они лежат в списке занятий по порядку.</item>
+        <item quantity="few">Готово. Текст длинный, поэтому разбит на %1$d части. Они лежат в списке занятий по порядку.</item>
+        <item quantity="many">Готово. Текст длинный, поэтому разбит на %1$d частей. Они лежат в списке занятий по порядку.</item>
+        <item quantity="other">Готово. Текст длинный, поэтому разбит на %1$d части. Они лежат в списке занятий по порядку.</item>
+    </plurals>
+    <string name="add_text_car_hint">В машине занятие найдётся на вкладке «Мои тексты и темы», или просто скажи репетитору его название.</string>
+    <string name="add_text_discuss_now">Обсудить сейчас</string>
+    <string name="add_text_start_first_part">Начать с первой части</string>
+    <string name="add_text_to_lessons">К списку занятий</string>
+
+    <!-- The learner's saved words -->
+    <string name="words_title">Мои слова</string>
+    <string name="words_intro">Слова и выражения, которых не хватило в разговоре. Репетитор сам возвращается к ним в следующих занятиях, к каждому до четырёх раз.</string>
+    <string name="words_empty">Пока пусто. Слова появятся после первого занятия.</string>
+    <string name="words_remove">Убрать</string>
+
+    <!-- Car setup checklist -->
+    <string name="car_setup_title">Подготовка к машине</string>
+    <string name="car_setup_intro">Сделай это один раз. Тогда в машине приложение появится на экране Android Auto, а репетитор сам спросит «Ready?» после подключения телефона.</string>
+    <string name="car_setup_key_title">1. Ключ Gemini</string>
+    <string name="car_setup_key_why">Без ключа разговор не начнётся.</string>
+    <string name="car_setup_open_settings">Открыть настройки</string>
+    <string name="car_setup_mic_title">2. Микрофон</string>
+    <string name="car_setup_mic_why">Чтобы репетитор тебя слышал.</string>
+    <string name="car_setup_allow">Разрешить</string>
+    <string name="car_setup_notifications_title">3. Уведомления</string>
+    <string name="car_setup_notifications_why">Значок идущего разговора с кнопкой «Закончить».</string>
+    <string name="car_setup_bluetooth_title">4. Устройства поблизости (Bluetooth)</string>
+    <string name="car_setup_bluetooth_why">По подключению к машине репетитор понимает, что пора спросить «Ready?».</string>
+    <string name="car_setup_overlay_title">5. Поверх других приложений</string>
+    <string name="car_setup_overlay_why">Позволяет приложению самому открыться, если телефон не даёт микрофон в фоне.</string>
+    <string name="car_setup_open_setting">Открыть настройку</string>
+    <string name="car_setup_battery_title">6. Не усыплять приложение</string>
+    <string name="car_setup_battery_why">Иначе телефон может оборвать разговор при выключенном экране.</string>
+    <string name="car_setup_huawei_title">7. Huawei: запуск приложений</string>
+    <string name="car_setup_huawei_steps">Настройки телефона → Приложения → Запуск приложений → Voice Tutor → «Управление вручную» и включить все три переключателя: автозапуск, косвенный запуск, работа в фоне. Этого приложение проверить само не может.</string>
+    <string name="car_setup_open_app_info">Открыть сведения о приложении</string>
+    <string name="car_setup_in_car_hint">В машине: телефон по проводу, VPN включён. Кнопки руля: ▶/пауза, «вперёд» — дальше, «назад» — повторить. Закончить можно словами «хватит» или «stop».</string>
+    <string name="car_setup_done">Готово</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_saving">Сохраняю…</string>
+    <string name="settings_save">Сохранить</string>
+    <string name="settings_api_key_title">Ключ Gemini API</string>
+    <string name="settings_api_key_placeholder">Вставь свой ключ</string>
+    <string name="settings_api_key_hide">Скрыть ключ</string>
+    <string name="settings_api_key_show">Показать ключ</string>
+    <string name="settings_api_key_note">Хранится на этом телефоне в зашифрованном виде.</string>
+    <string name="settings_persona_title">Характер репетитора</string>
+    <string name="persona_friend">Весёлый друг</string>
+    <string name="persona_strict">Строгий тренер</string>
+    <string name="persona_playful">Игривая, с подколками</string>
+    <string name="persona_calm">Спокойный и терпеливый</string>
+    <string name="settings_persona_hint">Можно сменить и голосом прямо в разговоре: «be more strict», «be funnier».</string>
+    <string name="settings_car_title">В машине</string>
+    <string name="settings_auto_ready">Спрашивать «Ready?» при подключении к машине</string>
+    <string name="settings_car_audio_media">Звук как музыка: голос чище, микрофон телефона, говорим по очереди</string>
+    <string name="settings_car_audio_call">Звук как звонок: микрофон машины, можно перебивать, голос как по телефону</string>
+    <string name="settings_noise_guard">Меньше реагировать на посторонний шум</string>
+    <string name="settings_noise_guard_hint">Шум машины и разговоры рядом реже принимаются за твой ответ. Если репетитор перестал слышать тихую речь, выключи.</string>
+    <string name="settings_corrections_title">Как часто поправлять меня вслух</string>
+    <string name="settings_corrections_rare">Редко: только важное, разговор почти не прерывается</string>
+    <string name="settings_corrections_normal">Обычно: примерно каждую вторую фразу с ошибкой</string>
+    <string name="settings_corrections_often">Часто: каждую фразу с ошибкой, включая мелочи</string>
+    <string name="settings_corrections_hint">Можно голосом: «поправляй меня чаще», «поправляй реже».</string>
+    <string name="settings_translate">Повторять каждую фразу репетитора на родном языке</string>
+    <string name="settings_translate_hint">Для начала, пока трудно понимать на слух. Можно включать и выключать голосом: «переводи свои фразы», «хватит переводить».</string>
+    <string name="settings_pause">Сколько ждать, пока я думаю над фразой: %1$s с</string>
+    <string name="settings_pause_hint">Меньше — отвечает быстрее, но может перебить. Больше — даёт додумать. Можно менять и голосом: «жди дольше», «отвечай быстрее».</string>
+    <string name="settings_profile_title">О себе (репетитор учитывает это в темах)</string>
+    <string name="settings_profile_note">Отправляется в Gemini вместе с разговором. Без фамилии и без данных пациентов.</string>
+    <string name="settings_level_title">Уровень английского</string>
+    <string name="settings_native_title">Родной язык</string>
+    <string name="settings_native_note">Репетитор понимает слова, сказанные на нём, и пишет на нём сводку. Название пиши по-английски: Russian, Spanish, Turkish…</string>
+    <string name="settings_voice_title">Голос репетитора</string>
+    <string name="settings_voice_playing">Говорит…</string>
+    <string name="settings_voice_listen">Послушать этот голос</string>
+    <string name="settings_voice_hint">Выбери голос в списке и нажми «Послушать». Нужен интернет и VPN. Чтобы голос остался, нажми «Сохранить».</string>
+    <string name="settings_speed_title">Скорость речи репетитора</string>
+    <string name="settings_speed_note">Действует со следующего занятия.</string>
+    <string name="settings_models_title">Модели</string>
+    <string name="settings_model_live">Разговор (Live API)</string>
+    <string name="settings_model_text">Текстовые задачи</string>
+    <string name="settings_language_title">Язык интерфейса</string>
+    <string name="settings_language_system">Как в телефоне</string>
+    <string name="settings_language_note">Сменится после «Сохранить».</string>
+    <string name="voice_style_breathy">с придыханием</string>
+    <string name="voice_style_breezy">лёгкий</string>
+    <string name="voice_style_bright">яркий</string>
+    <string name="voice_style_casual">разговорный</string>
+    <string name="voice_style_clear">чёткий</string>
+    <string name="voice_style_easygoing">непринуждённый</string>
+    <string name="voice_style_even">ровный</string>
+    <string name="voice_style_excitable">эмоциональный</string>
+    <string name="voice_style_firm">твёрдый</string>
+    <string name="voice_style_forward">напористый</string>
+    <string name="voice_style_friendly">дружелюбный</string>
+    <string name="voice_style_gentle">нежный</string>
+    <string name="voice_style_gravelly">с хрипотцой</string>
+    <string name="voice_style_informative">рассудительный</string>
+    <string name="voice_style_knowledgeable">знающий</string>
+    <string name="voice_style_lively">живой</string>
+    <string name="voice_style_mature">зрелый</string>
+    <string name="voice_style_smooth">мягкий, ровный</string>
+    <string name="voice_style_soft">тихий, мягкий</string>
+    <string name="voice_style_upbeat">бодрый</string>
+    <string name="voice_style_warm">тёплый</string>
+    <string name="voice_style_youthful">молодой</string>
+
+    <!-- Errors, session titles, daily usage line -->
+    <string name="err_prepare_session">Не удалось подготовить разговор: %1$s</string>
+    <string name="err_prepare_lesson">Не удалось подготовить занятие: %1$s</string>
+    <string name="err_audio_busy">Звук занят другим приложением.</string>
+    <string name="err_server_silent">Сервер не отвечает. Проверь интернет и VPN.</string>
+    <string name="err_save_review">Не удалось сохранить сводку и ошибки: %1$s. Попробуй ещё раз.</string>
+    <string name="err_make_review">Не удалось составить сводку разговора: %1$s. Попробуй ещё раз.</string>
+    <string name="err_create_lesson">Не удалось создать занятие: %1$s</string>
+    <string name="err_check_level">Не удалось проверить уровень: %1$s</string>
+    <string name="err_save_progress">Не удалось сохранить прогресс: %1$s. Продолжай заниматься, сохраню ещё раз.</string>
+    <string name="err_quota">Бесплатный лимит Gemini на сегодня исчерпан. Он обнулится около %1$s.</string>
+    <string name="session_title_new_lesson">Новое занятие</string>
+    <string name="session_title_level_check">Проверка уровня</string>
+    <string name="session_title_mistakes">Повторить мои ошибки</string>
+    <string name="err_location">Gemini недоступен в стране, из которой идёт запрос. Если пользуешься VPN, включи его и нажми ▶ ещё раз.</string>
+    <string name="err_no_address">Телефон не нашёл адрес Google: нет интернета или VPN ещё подключается. Проверь интернет и VPN и нажми ▶ ещё раз.</string>
+    <string name="err_no_connection">Нет связи с Google. Проверь интернет и VPN и нажми ▶ ещё раз.</string>
+    <string name="err_create_lesson_retry">Не удалось создать занятие: %1$s. Попробуй ещё раз.</string>
+    <string name="err_save_settings">Не удалось сохранить настройки. Нажми «Сохранить» ещё раз: %1$s</string>
+    <string name="err_load_lessons">Не удалось загрузить занятия: %1$s. Попробуй ещё раз.</string>
+    <string name="err_restart_lesson">Не удалось начать занятие заново: %1$s. Попробуй ещё раз в меню занятия.</string>
+    <string name="err_delete_lesson">Не удалось удалить занятие: %1$s. Попробуй ещё раз в меню занятия.</string>
+    <string name="err_load_level_history">Не удалось загрузить историю уровня: %1$s. Попробуй ещё раз.</string>
+    <string name="err_load_reviews">Не удалось загрузить сводки: %1$s. Попробуй ещё раз.</string>
+    <string name="usage_quota_hit">Лимит Google на сегодня исчерпан (в %1$s). Обнулится в %2$s. Потрачено: %3$s, %4$d мин.</string>
+    <string name="usage_none">Сегодня разговоров ещё не было.</string>
+    <string name="usage_today">Сегодня: %1$s, %2$d мин.</string>
+    <plurals name="usage_talks">
+        <item quantity="one">%d разговор</item>
+        <item quantity="few">%d разговора</item>
+        <item quantity="many">%d разговоров</item>
+        <item quantity="other">%d разговора</item>
+    </plurals>
+
+    <!-- Importing a file -->
+    <string name="import_pdf_needs_key">Для PDF нужен ключ Gemini: введи его в настройках.</string>
+    <string name="import_pdf_too_big">PDF больше 14 МБ. Раздели его на части или сохрани как текст.</string>
+    <string name="import_old_doc">Старый формат .doc не читается. Сохрани файл как .docx или PDF.</string>
+    <string name="import_almost_no_text">В файле почти нет текста. Если это скан или картинки, сохрани его как PDF с текстом.</string>
+    <string name="import_file_too_big">Файл больше 40 МБ. Возьми файл поменьше или одну главу.</string>
+    <string name="import_no_access">Нет доступа к файлу. Выбери его ещё раз через кнопку «Добавить текст».</string>
+    <string name="import_cannot_open">Файл не открывается.</string>
+    <string name="import_format_unknown">Этот формат не читается. Подойдут PDF, Word (.docx), EPUB, FB2, TXT, HTML.</string>
+    <string name="import_format_not_here">Этот формат здесь не читается.</string>
+    <string name="import_unzipped_too_big">Файл слишком большой после распаковки.</string>
+    <string name="import_damaged">Файл повреждён и не открывается.</string>
+    <string name="import_archive_no_text">В этом архиве нет текста. Подойдут Word (.docx), EPUB, презентация (.pptx) или OpenDocument (.odt).</string>
+    <string name="import_pdf_too_long">PDF слишком длинный: Gemini не успевает выдать весь текст. Раздели файл на части по 20–30 страниц или сохрани его как Word или EPUB.</string>
+    <string name="import_pdf_no_text">Из PDF не удалось получить текст.</string>
+
+    <!-- Notification and the Android Auto screen -->
+    <string name="service_channel">Разговор с репетитором</string>
+    <string name="service_status_saving">Сохраняю итоги разговора…</string>
+    <string name="service_status_muted">Пауза</string>
+    <string name="service_status_idle">Нажми ▶, чтобы начать</string>
+    <string name="service_status_preparing">Готовлю занятие…</string>
+    <string name="service_status_connecting">Соединяюсь…</string>
+    <string name="service_status_reconnecting">Связь пропала, соединяюсь снова…</string>
+    <string name="service_status_listening">Слушаю тебя</string>
+    <string name="service_status_speaking">Говорит репетитор</string>
+    <string name="service_status_paused">Жду, пока замолчит другой звук</string>
+    <string name="service_status_evaluating">Оцениваю уровень…</string>
+    <string name="service_status_evaluated">Уровень определён</string>
+    <string name="service_status_error">Ошибка</string>
+    <string name="service_status_ended">Разговор окончен</string>
+    <string name="service_review_words">Новые слова:</string>
+    <string name="service_review_mistakes">Ошибки:</string>
+    <string name="service_review_next">Дальше:</string>
+    <string name="service_review_title">Итог: %1$s</string>
+    <string name="service_waiting_car">Жду экран машины…</string>
+    <string name="service_action_end">Закончить</string>
+    <string name="service_need_key">Сначала открой Voice Tutor на телефоне и введи ключ Gemini в настройках.</string>
+    <string name="service_need_mic">Открой Voice Tutor на телефоне и разреши микрофон.</string>
+    <string name="service_mic_hint">Если репетитор тебя не слышит: открой Voice Tutor на телефоне и начни разговор оттуда.</string>
+    <string name="car_tab_start">Начать</string>
+    <string name="car_tab_own">Мои тексты и темы</string>
+    <string name="car_tab_medical">Медицина</string>
+    <string name="car_tab_all">Все занятия</string>
+    <string name="car_item_talk">Поговорить</string>
+    <string name="car_item_talk_hint">Репетитор спросит, чем заняться</string>
+    <string name="car_item_continue">Продолжить: %1$s</string>
+    <string name="car_item_continue_hint">Последнее занятие</string>
+    <string name="car_item_level">Проверить уровень</string>
+    <string name="car_item_level_hint">Около 10 минут, без исправлений</string>
+    <string name="car_item_mistakes">Повторить мои ошибки</string>
+    <string name="car_item_mistakes_hint">Короткая тренировка</string>
+    <string name="car_item_drill">Упражнение</string>
+    <string name="car_item_started">Начато</string>
+    <string name="car_item_new">Новое</string>
+</resources>

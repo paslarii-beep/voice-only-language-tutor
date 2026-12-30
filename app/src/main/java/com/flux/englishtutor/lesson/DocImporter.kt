@@ -5,10 +5,12 @@
  * simple text layer to read without a large library, so the text model extracts it (this is the
  * only step that sends the file out, to the same Gemini API as the conversation). A long text is
  * cut into parts at paragraph borders, one lesson per part. The scenario for a part is prepared
- * when it is first opened, like any other lesson. Messages are in Russian: the learner reads them.
+ * when it is first opened, like any other lesson. Messages come from the string resources.
  */
 package com.flux.englishtutor.lesson
 
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -55,11 +57,11 @@ class DocImporter(
         val (name, bytes) = withContext(Dispatchers.IO) { read(uri) }
         val text = when (DocText.kindOf(name, bytes)) {
             DocText.Kind.Pdf -> {
-                if (!settings.hasApiKey) throw IOException("Для PDF нужен ключ Gemini: введите его в настройках.")
-                if (bytes.size > MAX_PDF_BYTES) throw IOException("PDF больше 14 МБ. Разделите его на части или сохраните как текст.")
+                if (!settings.hasApiKey) throw IOException(Texts.get(R.string.import_pdf_needs_key))
+                if (bytes.size > MAX_PDF_BYTES) throw IOException(Texts.get(R.string.import_pdf_too_big))
                 preparer.extractPdf(settings.apiKey, settings.textModel, bytes)
             }
-            DocText.Kind.OldWord -> throw IOException("Старый формат .doc не читается. Сохраните файл как .docx или PDF.")
+            DocText.Kind.OldWord -> throw IOException(Texts.get(R.string.import_old_doc))
             else -> withContext(Dispatchers.Default) { DocText.extract(name, bytes) }
         }
         return importText(name.substringBeforeLast('.').ifBlank { "Text" }, text)
@@ -69,7 +71,7 @@ class DocImporter(
     suspend fun importText(title: String, text: String): List<Lesson> {
         val clean = DocText.tidy(text)
         if (clean.length < MIN_CHARS) {
-            throw IOException("В файле почти нет текста. Если это скан или картинки, сохраните его как PDF с текстом.")
+            throw IOException(Texts.get(R.string.import_almost_no_text))
         }
         val parts = DocText.split(clean, PART_CHARS).take(MAX_PARTS)
         val now = System.currentTimeMillis()
@@ -105,13 +107,13 @@ class DocImporter(
                     val read = input.read(buffer)
                     if (read < 0) break
                     out.write(buffer, 0, read)
-                    if (out.size() > MAX_BYTES) throw IOException("Файл больше 40 МБ. Возьмите файл поменьше или одну главу.")
+                    if (out.size() > MAX_BYTES) throw IOException(Texts.get(R.string.import_file_too_big))
                 }
                 out.toByteArray()
             }
         } catch (e: SecurityException) {
-            throw IOException("Нет доступа к файлу. Выберите его ещё раз через кнопку «Добавить текст».", e)
-        } ?: throw IOException("Файл не открывается.")
+            throw IOException(Texts.get(R.string.import_no_access), e)
+        } ?: throw IOException(Texts.get(R.string.import_cannot_open))
         return name to bytes
     }
 
@@ -149,9 +151,9 @@ object DocText {
         Kind.Markup -> fromMarkup(decode(bytes))
         Kind.Plain -> decode(bytes).also {
             val odd = it.count { c -> c.code < 9 || c == '\uFFFD' }
-            if (it.isNotEmpty() && odd * 20 > it.length) throw IOException("Этот формат не читается. Подойдут PDF, Word (.docx), EPUB, FB2, TXT, HTML.")
+            if (it.isNotEmpty() && odd * 20 > it.length) throw IOException(Texts.get(R.string.import_format_unknown))
         }
-        Kind.Pdf, Kind.OldWord -> throw IOException("Этот формат здесь не читается.")
+        Kind.Pdf, Kind.OldWord -> throw IOException(Texts.get(R.string.import_format_not_here))
     }
 
     /** UTF-8 when the bytes are valid UTF-8 (with or without BOM), UTF-16 with a BOM, otherwise Windows-1251. */
@@ -186,7 +188,7 @@ object DocText {
                             val read = zip.read(buffer)
                             if (read < 0) break
                             total += read
-                            if (total > MAX_UNZIPPED) throw IOException("Файл слишком большой после распаковки.")
+                            if (total > MAX_UNZIPPED) throw IOException(Texts.get(R.string.import_unzipped_too_big))
                             out.write(buffer, 0, read)
                         }
                         entries[name] = out.toByteArray()
@@ -194,7 +196,7 @@ object DocText {
                 }
             }
         } catch (e: java.util.zip.ZipException) {
-            throw IOException("Файл повреждён и не открывается.", e)
+            throw IOException(Texts.get(R.string.import_damaged), e)
         }
         entries["word/document.xml"]?.let { return fromRuns(decode(it), WORD_TOKEN) }
         entries["content.xml"]?.let { return fromXml(decode(it), paragraphEnd = "</text:p>", lineBreak = "<text:line-break") }
@@ -205,7 +207,7 @@ object DocText {
         }
         val pages = entries.filterKeys { it.endsWith("html") || it.endsWith(".htm") }
         if (pages.isNotEmpty()) return pages.values.joinToString("\n\n") { fromMarkup(decode(it)) }
-        throw IOException("В этом архиве нет текста. Подойдут Word (.docx), EPUB, презентация (.pptx) или OpenDocument (.odt).")
+        throw IOException(Texts.get(R.string.import_archive_no_text))
     }
 
     /**

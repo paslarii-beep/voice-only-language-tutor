@@ -18,9 +18,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.flux.englishtutor.R
+import com.flux.englishtutor.i18n.Texts
 import com.flux.englishtutor.review.MistakeListing
 import com.flux.englishtutor.review.MistakePractice
 import com.flux.englishtutor.review.MistakeStore
@@ -53,14 +56,14 @@ fun MistakesScreen(
         value = null
         loadError = null
         try { value = store.all() } catch (e: IOException) {
-            loadError = "Could not load saved mistakes: ${e.message ?: e.javaClass.simpleName}. Try again."
+            loadError = Texts.get(R.string.mistakes_load_error, e.message ?: e.javaClass.simpleName)
         }
     }
     val selected = listing?.records.orEmpty().filter { it.id in selectedIds }
     BackHandler(onBack = onBack)
     Scaffold(topBar = {
-        TopAppBar(title = { Text("My mistakes") }, navigationIcon = {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        TopAppBar(title = { Text(stringResource(R.string.common_my_mistakes)) }, navigationIcon = {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
         })
     }) { padding ->
         LazyColumn(
@@ -68,38 +71,40 @@ fun MistakesScreen(
             contentPadding = PaddingValues(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item { Text("Corrections saved automatically at the end of your sessions. Occurrences count distinct session reviews, not repetition attempts.") }
+            item { Text(stringResource(R.string.mistakes_intro)) }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Choose 1–5 corrections for voice practice. ${selected.size} of 5 selected.")
-                    if (!hasApiKey) Text("Add your API key in Settings to start voice practice.")
-                    if (micPermissionDenied) Text("Microphone permission is needed for voice practice. Try again to allow it.", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.mistakes_choose, selected.size))
+                    if (!hasApiKey) Text(stringResource(R.string.mistakes_api_key_hint))
+                    if (micPermissionDenied) Text(stringResource(R.string.mistakes_mic_needed), color = MaterialTheme.colorScheme.error)
                     Button(
                         enabled = hasApiKey && deletingId == null && MistakePractice.canStart(selected.size),
                         onClick = {
                             if (hasApiKey && deletingId == null && MistakePractice.canStart(selected.size)) onPractice(selected)
                         },
-                    ) { Text("Review my mistakes") }
+                    ) { Text(stringResource(R.string.mistakes_review_button)) }
                 }
             }
             actionError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             val feedback = loadError ?: listing?.warning
             if (feedback != null) item {
                 Text(feedback, color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = { version++ }) { Text("Retry") }
+                OutlinedButton(onClick = { version++ }) { Text(stringResource(R.string.common_retry)) }
             }
             if (listing == null && loadError == null) item { CircularProgressIndicator() }
             if (listing?.records?.isEmpty() == true && listing?.warning == null) item {
-                Text("No saved mistakes yet. When you end a session, corrections worth keeping are saved here automatically.")
+                Text(stringResource(R.string.mistakes_empty))
             }
             items(listing?.records.orEmpty(), key = { it.id }) { mistake ->
+                // Read here: the semantics block below is not composable.
+                val selectDescription = stringResource(R.string.mistakes_select_description, mistake.corrected)
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("You said", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.common_you_said), style = MaterialTheme.typography.labelLarge)
                         Text(mistake.original, style = MaterialTheme.typography.bodyLarge)
-                        Text("Tutor's correction", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.common_tutor_correction), style = MaterialTheme.typography.labelLarge)
                         Text(mistake.corrected, style = MaterialTheme.typography.titleMedium)
-                        Text("Occurrences: ${mistake.recurrence}", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.mistakes_occurrences, mistake.recurrence), style = MaterialTheme.typography.bodyMedium)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = mistake.id in selectedIds,
@@ -107,9 +112,9 @@ fun MistakesScreen(
                                 onCheckedChange = { checked ->
                                     selectedIds = if (checked) selectedIds + mistake.id else selectedIds - mistake.id
                                 },
-                                modifier = Modifier.semantics { contentDescription = "Select correction: ${mistake.corrected}" },
+                                modifier = Modifier.semantics { contentDescription = selectDescription },
                             )
-                            Text("Select for voice practice")
+                            Text(stringResource(R.string.mistakes_select_for_practice))
                         }
                         OutlinedButton(enabled = deletingId == null, onClick = {
                             if (deletingId == null) {
@@ -121,11 +126,11 @@ fun MistakesScreen(
                                         selectedIds = selectedIds - mistake.id
                                         version++
                                     } catch (e: IOException) {
-                                        actionError = "Could not delete this mistake: ${e.message ?: e.javaClass.simpleName}. Try Delete again."
+                                        actionError = Texts.get(R.string.mistakes_delete_error, e.message ?: e.javaClass.simpleName)
                                     } finally { deletingId = null }
                                 }
                             }
-                        }) { Text(if (deletingId == mistake.id) "Deleting…" else "Delete") }
+                        }) { Text(stringResource(if (deletingId == mistake.id) R.string.mistakes_deleting else R.string.common_delete)) }
                     }
                 }
             }

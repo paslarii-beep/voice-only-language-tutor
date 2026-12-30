@@ -4,6 +4,7 @@
  */
 package com.flux.englishtutor.live
 
+import java.util.Locale
 import java.util.Base64
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.add
@@ -108,7 +109,8 @@ object LiveProtocol {
 
     /** Tools beyond the base two: name to (description, parameter name to description; the first is required). */
     val EXTRA_TOOLS: Map<String, Pair<String, Map<String, String>>> = mapOf(
-        END_SESSION to ("Ends the practice session. Call it only when the learner asked to stop or declined to practise, after you have said your closing words." to emptyMap()),
+        END_SESSION to ("Ends the practice session. Call it only when the learner asked to stop or declined to practise, after you have said your closing words." to
+            mapOf("learner_words" to "The learner's own words that asked to stop, copied exactly as they said them, in the language they used; do not translate them.")),
         CHANGE_TOPIC to ("Leaves the current lesson so that the learner can choose another lesson or topic. Call it when the learner asks to change the topic or lesson." to emptyMap()),
         OPEN_LESSON to ("Opens an existing lesson from the list in your instructions." to mapOf("lesson_id" to "The id of the lesson, exactly as listed.")),
         START_LEVEL_CHECK to ("Starts the spoken English level check." to emptyMap()),
@@ -347,16 +349,36 @@ object LiveProtocol {
     }
 }
 
-/** Код языка (BCP-47) по названию родного языка из настроек; null, если название незнакомо. */
-internal fun languageCodeOf(name: String): String? = when (name.trim().lowercase()) {
-    "russian", "русский" -> "ru-RU"
-    "ukrainian" -> "uk-UA"
-    "romanian" -> "ro-RO"
-    "german" -> "de-DE"
-    "french" -> "fr-FR"
-    "spanish" -> "es-ES"
-    "italian" -> "it-IT"
-    "polish" -> "pl-PL"
-    "turkish" -> "tr-TR"
-    else -> null
+/**
+ * Код языка (BCP-47) по названию родного языка из настроек; null, если название незнакомо.
+ * Название пишут по-английски ("Spanish"), но понимается и уточнение ("Brazilian Portuguese"),
+ * и название на самом языке ("español", "русский"). Английский кода не получает: он и так первый.
+ */
+internal fun languageCodeOf(name: String): String? {
+    val typed = name.trim().lowercase()
+    if (typed.isEmpty()) return null
+    NATIVE_CODES[typed]?.let { return it }
+    typed.split(NOT_A_LETTER).forEach { word -> NATIVE_CODES[word]?.let { return it } }
+    return NATIVE_CODES.values.firstOrNull { code ->
+        val locale = Locale.forLanguageTag(code)
+        locale.getDisplayLanguage(locale).lowercase() == typed
+    }
 }
+
+private val NOT_A_LETTER = Regex("[^\\p{L}]+")
+
+/** Английское название языка — код для распознавания речи. */
+private val NATIVE_CODES = mapOf(
+    "russian" to "ru-RU", "ukrainian" to "uk-UA", "belarusian" to "be-BY", "romanian" to "ro-RO",
+    "german" to "de-DE", "french" to "fr-FR", "spanish" to "es-ES", "portuguese" to "pt-BR",
+    "italian" to "it-IT", "polish" to "pl-PL", "turkish" to "tr-TR", "dutch" to "nl-NL",
+    "czech" to "cs-CZ", "slovak" to "sk-SK", "hungarian" to "hu-HU", "bulgarian" to "bg-BG",
+    "serbian" to "sr-RS", "croatian" to "hr-HR", "greek" to "el-GR", "swedish" to "sv-SE",
+    "norwegian" to "nb-NO", "danish" to "da-DK", "finnish" to "fi-FI", "lithuanian" to "lt-LT",
+    "latvian" to "lv-LV", "estonian" to "et-EE", "kazakh" to "kk-KZ", "uzbek" to "uz-UZ",
+    "azerbaijani" to "az-AZ", "georgian" to "ka-GE", "armenian" to "hy-AM", "hebrew" to "he-IL",
+    "arabic" to "ar-EG", "persian" to "fa-IR", "hindi" to "hi-IN", "bengali" to "bn-BD",
+    "urdu" to "ur-PK", "tamil" to "ta-IN", "telugu" to "te-IN", "marathi" to "mr-IN",
+    "indonesian" to "id-ID", "malay" to "ms-MY", "filipino" to "fil-PH", "vietnamese" to "vi-VN",
+    "thai" to "th-TH", "chinese" to "zh-CN", "japanese" to "ja-JP", "korean" to "ko-KR",
+)

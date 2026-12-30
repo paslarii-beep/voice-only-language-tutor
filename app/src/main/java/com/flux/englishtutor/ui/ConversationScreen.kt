@@ -79,11 +79,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.flux.englishtutor.R
 import com.flux.englishtutor.conversation.ConversationUiState
 import com.flux.englishtutor.conversation.ConversationViewModel
 import com.flux.englishtutor.conversation.SessionStatus
@@ -182,8 +184,8 @@ fun ConversationScreen(
                 )
             } else if (state.status == SessionStatus.Error && state.canRetryEvaluation) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = onLeave, modifier = Modifier.weight(1f).height(56.dp)) { Text("Back to Home") }
-                    Button(onClick = viewModel::retryEvaluation, modifier = Modifier.weight(1f).height(56.dp)) { Text("Try again") }
+                    OutlinedButton(onClick = onLeave, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.conv_back_to_home)) }
+                    Button(onClick = viewModel::retryEvaluation, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.conv_common_retry)) }
                 }
             } else if (state.status == SessionStatus.Error) {
                 Button(
@@ -191,7 +193,7 @@ fun ConversationScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
-                ) { Text("Back to Home") }
+                ) { Text(stringResource(R.string.conv_back_to_home)) }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                     FilledTonalIconButton(
@@ -203,7 +205,7 @@ fun ConversationScreen(
                     ) {
                         Icon(
                             imageVector = if (state.muted) Icons.Filled.MicOff else Icons.Filled.Mic,
-                            contentDescription = if (state.muted) "Unmute" else "Mute",
+                            contentDescription = if (state.muted) stringResource(R.string.conv_unmute) else stringResource(R.string.conv_mute),
                             modifier = Modifier.size(32.dp),
                         )
                     }
@@ -215,7 +217,7 @@ fun ConversationScreen(
                             contentColor = MaterialTheme.colorScheme.onError,
                         ),
                     ) {
-                        Icon(Icons.Filled.CallEnd, contentDescription = "End session", modifier = Modifier.size(32.dp))
+                        Icon(Icons.Filled.CallEnd, contentDescription = stringResource(R.string.conv_end_session), modifier = Modifier.size(32.dp))
                     }
                 }
             }
@@ -233,8 +235,8 @@ internal fun LevelCheckResultView(
     result: LevelCheckResult,
     currentLevel: String,
     modifier: Modifier,
-    currentLevelLabel: String = "Level in Settings",
-    focusLabel: String = "Added to Home",
+    currentLevelLabel: String = stringResource(R.string.conv_level_in_settings),
+    focusLabel: String = stringResource(R.string.conv_added_to_home),
     introduction: String? = null,
 ) {
     Column(
@@ -242,7 +244,7 @@ internal fun LevelCheckResultView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (introduction != null) Text(introduction, style = MaterialTheme.typography.bodyLarge)
-        Text("Your level: ${result.level}", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.conv_your_level, result.level), style = MaterialTheme.typography.headlineMedium)
         CefrScale(assessed = result.level, current = currentLevel)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
@@ -258,14 +260,14 @@ internal fun LevelCheckResultView(
         }
         Text(result.summary, style = MaterialTheme.typography.bodyLarge)
         ResultPoints(
-            title = "Strengths",
+            title = stringResource(R.string.conv_strengths),
             points = result.strengths,
             icon = Icons.Rounded.CheckCircle,
             container = MaterialTheme.colorScheme.primaryContainer,
             content = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         ResultPoints(
-            title = "To work on",
+            title = stringResource(R.string.conv_to_work_on),
             points = result.weaknesses,
             icon = Icons.AutoMirrored.Rounded.TrendingUp,
             container = MaterialTheme.colorScheme.tertiaryContainer,
@@ -377,11 +379,11 @@ private fun LevelChoice(assessed: String, current: String, onApplyLevel: (String
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-        ) { Text("Back to Home") }
+        ) { Text(stringResource(R.string.conv_back_to_home)) }
     } else {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onLeave, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text("Keep $current") }
-            Button(onClick = { onApplyLevel(assessed) }, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text("Apply $assessed") }
+            OutlinedButton(onClick = onLeave, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.conv_keep_level, current)) }
+            Button(onClick = { onApplyLevel(assessed) }, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.conv_apply_level, assessed)) }
         }
     }
 }
@@ -412,7 +414,7 @@ private fun Transcript(transcript: List<TranscriptTurn>, modifier: Modifier) {
     Box(modifier) {
         if (transcript.isEmpty()) {
             Text(
-                text = "The conversation will appear here.",
+                text = stringResource(R.string.conv_transcript_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -445,7 +447,7 @@ private fun Transcript(transcript: List<TranscriptTurn>, modifier: Modifier) {
                     .align(Alignment.BottomEnd)
                     .padding(8.dp),
             ) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Scroll to latest")
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.conv_scroll_to_latest))
             }
         }
     }
@@ -572,17 +574,18 @@ private fun VoiceOrb(status: SessionStatus, muted: Boolean) {
     }
 }
 
+@Composable
 private fun statusLabel(state: ConversationUiState): String = when (state.status) {
-    SessionStatus.Idle, SessionStatus.Preparing -> "Preparing lesson…"
-    SessionStatus.Connecting -> "Connecting…"
-    SessionStatus.Listening -> if (state.muted) "Muted" else "Listening…"
-    SessionStatus.Speaking -> "Tutor is speaking"
-    SessionStatus.Paused -> "Paused — audio interrupted"
-    SessionStatus.Reconnecting -> "Reconnecting…"
-    SessionStatus.Evaluating -> "Checking your level…"
-    SessionStatus.Evaluated -> "Level check complete"
-    SessionStatus.Error -> "Session ended"
-    SessionStatus.Ended -> "Session ended"
+    SessionStatus.Idle, SessionStatus.Preparing -> stringResource(R.string.conv_status_preparing)
+    SessionStatus.Connecting -> stringResource(R.string.conv_status_connecting)
+    SessionStatus.Listening -> if (state.muted) stringResource(R.string.conv_status_muted) else stringResource(R.string.conv_status_listening)
+    SessionStatus.Speaking -> stringResource(R.string.conv_status_speaking)
+    SessionStatus.Paused -> stringResource(R.string.conv_status_paused)
+    SessionStatus.Reconnecting -> stringResource(R.string.conv_status_reconnecting)
+    SessionStatus.Evaluating -> stringResource(R.string.conv_status_evaluating)
+    SessionStatus.Evaluated -> stringResource(R.string.conv_status_evaluated)
+    SessionStatus.Error -> stringResource(R.string.conv_status_ended)
+    SessionStatus.Ended -> stringResource(R.string.conv_status_ended)
 }
 
 /** Session timer text: `mm:ss`, or `h:mm:ss` from one hour on. */

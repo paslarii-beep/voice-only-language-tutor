@@ -36,10 +36,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.flux.englishtutor.R
 import com.flux.englishtutor.lesson.TextLessonCreator
 import com.flux.englishtutor.settings.AppSettings
 import kotlinx.coroutines.Job
@@ -70,10 +72,10 @@ fun TextLessonScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New lesson by text") },
+                title = { Text(stringResource(R.string.text_lesson_title)) },
                 navigationIcon = {
                     IconButton(onClick = leave) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -84,21 +86,21 @@ fun TextLessonScreen(
                 .verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("What would you like to practice?", style = MaterialTheme.typography.titleLarge)
-            Text("Write in English or ${settings.nativeLanguage}. The tutor will speak English.",
+            Text(stringResource(R.string.text_lesson_heading), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.text_lesson_hint, settings.nativeLanguage),
                 style = MaterialTheme.typography.bodyLarge)
             OutlinedTextField(
                 value = request,
                 onValueChange = { request = it },
                 enabled = !state.preparing,
-                label = { Text("Lesson request") },
-                placeholder = { Text("For example: checking in at a campsite") },
+                label = { Text(stringResource(R.string.text_lesson_request_label)) },
+                placeholder = { Text(stringResource(R.string.text_lesson_request_placeholder)) },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.preparing) {
                 CircularProgressIndicator()
-                Text("Preparing lesson…", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.text_lesson_preparing), style = MaterialTheme.typography.bodyLarge)
             }
             state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
@@ -112,8 +114,8 @@ fun TextLessonScreen(
                 },
                 enabled = settings.hasApiKey && request.isNotBlank() && !state.preparing,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Create lesson") }
-            OutlinedButton(onClick = leave, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
+            ) { Text(stringResource(R.string.text_lesson_create)) }
+            OutlinedButton(onClick = leave, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }
         }
     }
 }
